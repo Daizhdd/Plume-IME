@@ -85,7 +85,7 @@ impl ITfEditSession_Impl for Edit_Impl{
                     && prev.caret==f.caret
             };
             let eaten=f.eaten;
-            let empty_choices=f.choices.is_empty();
+            let has_ui=!f.choices.is_empty() || f.emoji;
             let needs_write=!text_same
                 && (!f.commit.is_empty() || !f.preedit.is_empty() || s.composition.borrow().is_some());
             let write_buf=needs_write.then(||(!f.preedit.is_empty(),if !f.preedit.is_empty(){f.preedit.encode_utf16().collect::<Vec<u16>>()}else{f.commit.encode_utf16().collect::<Vec<u16>>()},f.caret));
@@ -94,7 +94,7 @@ impl ITfEditSession_Impl for Edit_Impl{
             if let Some((composing,text,caret))=write_buf{
                 self.write(ec,composing,&text,caret)?;
             }
-            if empty_choices{s.end_ui();return Ok(())}
+            if !has_ui{s.end_ui();return Ok(())}
             ui::publish(s);
         }
         if s.visible.get() && let Some(comp)=s.composition.borrow().clone(){

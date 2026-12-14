@@ -1,6 +1,8 @@
 use std::{ffi::{CStr,CString,c_char},collections::HashMap,fs,rc::Rc};
 use suyan_core::*;
 use anyhow::{Result,ensure};
+mod emoji;
+mod emoji_aliases;
 
 unsafe extern "C" {
     fn sy_start(shared:*const c_char,user:*const c_char);
@@ -76,19 +78,25 @@ impl Engine{
             anyhow::bail!("Unable to load the exact spelling schema");
         }
         Ok(Session{_rt:self.rt.clone(),id,exact,exact_raw:String::new(),promoted:0,words:self.words.clone(),page_size:cfg.page,english,punct_default:cfg.chinese_punctuation,wide:false,
-            chinese:cfg.chinese_punctuation,frame:Frame{english,..Default::default()},prefix:0,digit:false,quote:[false;2]})
+            chinese:cfg.chinese_punctuation,emoji_enabled:cfg.emoji_picker,emoji:emoji::EmojiSession::default(),frame:Frame{english,..Default::default()},prefix:0,digit:false,quote:[false;2]})
     }
 }
 pub struct Session {
     _rt:Rc<Runtime>, id:usize, exact:usize, exact_raw:String, promoted:usize, page_size:usize, words:Rc<HashMap<String,Vec<String>>>,
-    punct_default:bool, english:bool,wide:bool,chinese:bool,prefix:usize,digit:bool,quote:[bool;2],pub frame:Frame
+    punct_default:bool, english:bool,wide:bool,chinese:bool,emoji_enabled:bool,emoji:emoji::EmojiSession,prefix:usize,digit:bool,quote:[bool;2],pub frame:Frame
 }
 impl Drop for Session{fn drop(&mut self){unsafe{
     sy_free(self.id);
     if self.exact!=0 {sy_free(self.exact);}
 }}}
 impl Session{
-    pub fn reset(&mut self,english:bool){self.english=english;self.chinese=self.punct_default;self.wide=false;self.digit=false;self.quote=[false;2];self.frame=self.finish(String::new());}
+    pub fn reset(&mut self,english:bool){self.english=english;self.chinese=self.punct_default;self.wide=false;self.digit=false;self.quote=[false;2];self.emoji.close();self.frame=self.finish(String::new());}
+    pub fn emoji_panel(&self)->Option<EmojiPanel>{self.emoji.panel()}
+    fn emoji_frame(&self)->Frame{
+        let preedit=self.emoji.preedit();
+        let caret=preedit.encode_utf16().count() as i32;
+        Frame{eaten:true,english:self.english,wide:self.wide,emoji:true,preedit,caret,..Default::default()}
+    }
     pub fn raw(&self)->String{unsafe{string(sy_raw(self.id))}}
     fn raw_len(&self)->usize{
         unsafe{let p=sy_raw(self.id);if p.is_null(){0}else{CStr::from_ptr(p).to_bytes().len()}}
@@ -168,22 +176,36 @@ impl Session{
         Frame{eaten:true,english:self.english,commit:text,..Default::default()}
     }
     fn punct(&mut self,c:char)->String{
-        if self.chinese {
-            let s=match c {
-                '.'|':' if self.digit=>return c.to_string(),'.'=>"。",','=>"，",'!'=>"！",'?'=>"？",';'=>"；",':'=>"：",
-                '('=>"（",')'=>"）",'['=>"【",']'=>"】",'\\'=>"、",'<'=>"《",'>'=>"》",
-                '^'=>"……",'_'=>"——",'$'=>"￥",'~'=>"～",
-                '"'|'\''=>{let i=usize::from(c=='\'');self.quote[i]=!self.quote[i];
-                    match (i,self.quote[i]){(0,true)=>"“",(0,false)=>"”",(_,true)=>"‘",_=>"’"}}
-                _=>""
-            };if !s.is_empty(){return s.to_owned();}
-        }
-        if self.wide && c.is_ascii_graphic(){return char::from_u32(c as u32+0xfee0).unwrap_or(c).to_string()}
-        c.to_string()
+        punct_char(self.chinese,self.wide,self.digit,&mut self.quote,c)
     }
     pub fn input(&mut self,key:Key)->Frame{
         use Key::*;
         self.frame.commit.clear();
+        if self.emoji.is_active() {
+            let f = match key {
+                Width | Punctuation => {
+                    if matches!(key, Width) { self.wide = !self.wide } else { self.chinese = !self.chinese }
+                    self.emoji_frame()
+                }
+                _ => {
+                    let (chinese, wide, digit, quote) = (self.chinese, self.wide, self.digit, &mut self.quote);
+                    match self.emoji.handle(key, |c| punct_char(chinese, wide, digit, quote, c)) {
+                        emoji::EmojiAction::Stay => self.emoji_frame(),
+                        emoji::EmojiAction::Commit(text) => self.finish(text),
+                        emoji::EmojiAction::ToggleEnglish(text) => {
+                            self.english = !self.english;
+                            self.finish(text)
+                        }
+                    }
+                }
+            };
+            self.digit = false;
+            let mut f = f;
+            f.english = self.english;
+            f.wide = self.wide;
+            self.frame = f.clone();
+            return f;
+        }
         let active=!self.frame.preedit.is_empty();
         let (p,s)=(self.frame.page,self.frame.selected);
         let pass=||Frame::default();
@@ -191,6 +213,10 @@ impl Session{
             Shift=>{let raw=self.raw();self.english=!self.english;self.finish(raw)}
             _ if self.english=>pass(),
             Width|Punctuation=>{if matches!(key,Width){self.wide=!self.wide}else{self.chinese=!self.chinese} self.frame.clone()}
+            Char(':') if !active && !self.digit && self.emoji_enabled => {
+                self.emoji.open();
+                self.emoji_frame()
+            }
             Esc if active=>self.finish(String::new()),
             Enter if active=>self.finish(self.raw()),
             Space if active=>if self.frame.choices.is_empty(){self.finish(self.raw())}else{self.choose(s)},
@@ -230,6 +256,28 @@ impl Session{
         if matches!(key,Width|Punctuation)&&!self.english{f.eaten=true;}
         self.frame=f.clone();f
     }
+}
+
+fn punct_char(chinese: bool, wide: bool, digit: bool, quote: &mut [bool; 2], c: char) -> String {
+    if chinese {
+        let s = match c {
+            '.' | ':' if digit => return c.to_string(),
+            '.' => "。", ',' => "，", '!' => "！", '?' => "？", ';' => "；", ':' => "：",
+            '(' => "（", ')' => "）", '[' => "【", ']' => "】", '\\' => "、", '<' => "《", '>' => "》",
+            '^' => "……", '_' => "——", '$' => "￥", '~' => "～",
+            '"' | '\'' => {
+                let i = usize::from(c == '\'');
+                quote[i] = !quote[i];
+                match (i, quote[i]) { (0, true) => "“", (0, false) => "”", (_, true) => "‘", _ => "’" }
+            }
+            _ => "",
+        };
+        if !s.is_empty() { return s.to_owned(); }
+    }
+    if wide && c.is_ascii_graphic() {
+        return char::from_u32(c as u32 + 0xfee0).unwrap_or(c).to_string();
+    }
+    c.to_string()
 }
 
 #[cfg(test)]
@@ -304,6 +352,35 @@ mod tests {
         let committed = s.input(Key::Space);
         assert_eq!(committed.commit, "中国");
         assert!(s.exact_raw.is_empty());
+
+        // Emoji integration: trigger, Numpad(':') bypass, 12:30 digit bypass, and emoji_picker=false
+        engine.settings.emoji_picker = true;
+        let mut s = engine.session(false).unwrap();
+        let f = s.input(Key::Numpad(':'));
+        assert_eq!(f.commit, ":");
+        assert!(!f.emoji);
+        assert!(s.emoji_panel().is_none());
+
+        s.input(Key::Char('2'));
+        let f = s.input(Key::Char(':'));
+        assert_eq!(f.commit, ":");
+        assert!(!f.emoji);
+
+        let f = s.input(Key::Char(':'));
+        assert!(f.emoji);
+        assert_eq!(f.preedit, ":");
+        assert!(s.emoji_panel().is_some());
+        let f = s.input(Key::Char(':'));
+        assert!(!f.emoji);
+        assert_eq!(f.commit, "：");
+        assert!(s.emoji_panel().is_none());
+
+        engine.settings.emoji_picker = false;
+        let mut s_off = engine.session(false).unwrap();
+        let f = s_off.input(Key::Char(':'));
+        assert!(!f.emoji);
+        assert_eq!(f.commit, "：");
+        assert!(s_off.emoji_panel().is_none());
     }
 }
 

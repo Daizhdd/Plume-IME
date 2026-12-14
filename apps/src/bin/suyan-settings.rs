@@ -38,7 +38,7 @@ fn export_learning(path: PathBuf) -> anyhow::Result<String> {
 }
 
 const TABS: [&str; 4] = ["输入设置", "模糊音", "候选外观", "词库管理"];
-const HELP: [(&str, &str); 5] = [
+const HELP: [(&str, &str); 6] = [
     (
         "按应用记住中英文",
         "在浏览器用中文，在代码编辑器用英文。切回应用时，自动沿用上次的输入状态。",
@@ -58,6 +58,10 @@ const HELP: [(&str, &str); 5] = [
     (
         "导入词库",
         "UTF-8 文本，每个文件最多 16 MB。每行一个词，自动生成拼音。多音字可按「词条 + Tab + 拼音」指定读音。支持 Rime 导出文件。按完整拼音匹配，不恢复历史词频。合并导出仅包含已导入词条，学习记录单独导出。",
+    ),
+    (
+        "Emoji 快捷面板",
+        "中文模式下输入冒号 : 弹出表情面板，支持英文短码（如 :smile）和拼音关键词（如 :xiao）检索；输入 :: 可直接打出冒号。",
     ),
 ];
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -200,6 +204,7 @@ impl Preferences {
             Toggle(0) => c.remember = !c.remember,
             Toggle(1) => c.chinese_punctuation = !c.chinese_punctuation,
             Toggle(2) => c.learning = !c.learning,
+            Toggle(7) => c.emoji_picker = !c.emoji_picker,
             Toggle(3) => c.fuzzy = !c.fuzzy,
             Toggle(_) if !c.fuzzy => return,
             Toggle(4) => c.fuzzy_retroflex = !c.fuzzy_retroflex,
@@ -513,6 +518,16 @@ impl Render for Preferences {
                                 Toggle(1),
                                 Some(1),
                                 switch(cfg.chinese_punctuation),
+                            ))
+                            .child(line(c))
+                            .child(row(
+                                cx,
+                                c,
+                                "Emoji 快捷面板",
+                                "中文模式下输入 : 弹出表情面板，支持英文短码与拼音检索",
+                                Toggle(7),
+                                Some(5),
+                                switch(cfg.emoji_picker),
                             ))
                             .child(line(c))
                             .child(row(

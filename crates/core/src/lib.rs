@@ -22,11 +22,12 @@ pub enum Theme {#[default] System,Light,Dark}
 pub struct Settings {
     pub remember: bool, pub chinese_punctuation:bool,pub fuzzy:bool, pub learning:bool,
     pub page:usize,pub font:u8,pub theme:Theme,
-    pub fuzzy_retroflex:bool, pub fuzzy_nasals:bool, pub fuzzy_n_l:bool
+    pub fuzzy_retroflex:bool, pub fuzzy_nasals:bool, pub fuzzy_n_l:bool,
+    pub emoji_picker: bool,
 }
 impl Default for Settings {
     fn default()->Self{Self{remember:true,chinese_punctuation:true,fuzzy:false,learning:true,page:5,font:16,theme:Theme::System,
-        fuzzy_retroflex:true, fuzzy_nasals:true, fuzzy_n_l:true}}
+        fuzzy_retroflex:true, fuzzy_nasals:true, fuzzy_n_l:true, emoji_picker: true}}
 }
 impl Settings {
     // Old settings with just fuzzy=true enable all three groups.
@@ -49,6 +50,7 @@ pub struct Frame {
     pub eaten:bool,pub commit:String,pub preedit:String,pub caret:i32,
     pub choices:Vec<String>,pub selected:usize,pub page:usize,pub more:bool,pub english:bool,
     #[serde(default)] pub wide:bool,
+    #[serde(default)] pub emoji: bool,
     pub serial:u32
 }
 #[derive(Clone,Debug,Serialize,Deserialize)]
@@ -56,7 +58,11 @@ pub enum Key {
     Char(char),Back,Delete,Enter,Space,Esc,Left,Right,Home,End,Up,Down,Next,Prev,Pick(usize),
     Shift,Width,Punctuation,
     // Literal half-width numeric separator or keypad arithmetic operator.
-    Numpad(char)
+    Numpad(char),
+    PickEmoji(u16),
+    EmojiTab(u8),
+    NextTab,
+    PrevTab,
 }
 #[derive(Clone,Copy,Default,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct Anchor {pub owner:i64,pub sink:i64,pub left:i32,pub top:i32,pub bottom:i32}
@@ -67,6 +73,57 @@ pub enum Action {
 #[derive(Clone,Debug,Serialize,Deserialize)]
 pub struct Request{pub session:u64,pub serial:u32,pub action:Action}
 pub const CLICK:u32=0x8000+0x521;
+pub const PICK_EMOJI: u32 = CLICK + 1;
+pub const EMOJI_CMD: u32 = CLICK + 2;
+
+pub const EMOJI_COLS: usize = 8;
+pub const EMOJI_ROWS: usize = 5;
+pub const EMOJI_PAGE_SIZE: usize = EMOJI_COLS * EMOJI_ROWS;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EmojiCell {
+    pub id: u16,
+    pub glyph: &'static str,
+    pub shortcode: &'static str,
+    pub name: &'static str,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EmojiPanel {
+    pub query: String,
+    pub category: usize,
+    pub categories: &'static [&'static str],
+    pub page: usize,
+    pub total_pages: usize,
+    pub total_matches: usize,
+    pub selected: usize,
+    pub items: Vec<EmojiCell>,
+}
+
+pub fn load_emoji_mru_from(path: &std::path::Path) -> Vec<String> {
+    fs::read(path)
+        .ok()
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default()
+}
+
+pub fn save_emoji_mru_to(path: &std::path::Path, items: &[String]) -> io::Result<()> {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    let tmp = path.with_extension("tmp");
+    let bytes = serde_json::to_vec(items).map_err(io::Error::other)?;
+    fs::write(&tmp, bytes)?;
+    fs::rename(&tmp, path)
+}
+
+pub fn load_emoji_mru() -> Vec<String> {
+    load_emoji_mru_from(&home().join("emoji_mru.json"))
+}
+
+pub fn save_emoji_mru(items: &[String]) -> io::Result<()> {
+    save_emoji_mru_to(&home().join("emoji_mru.json"), items)
+}
 
 #[derive(Default)]
 pub struct ShiftTap(bool);
@@ -86,6 +143,14 @@ mod tests{
         tap.down(true,false,false);tap.down(false,true,false);tap.down(true,false,true);
         assert!(!tap.release());tap.down(true,true,false);assert!(!tap.release());
         tap.down(true,false,false);assert!(tap.release());assert!(!tap.release());
+    }
+    #[test] fn emoji_settings_and_frame_defaults(){
+        let s: Settings = toml::from_str("").unwrap();
+        assert!(s.emoji_picker);
+        let s_off: Settings = toml::from_str("emoji_picker = false\n").unwrap();
+        assert!(!s_off.emoji_picker);
+        let f: Frame = serde_json::from_str(r#"{"eaten":true,"commit":"","preedit":":","caret":1,"choices":[],"selected":0,"page":0,"more":false,"english":false,"serial":1}"#).unwrap();
+        assert!(!f.emoji);
     }
 }
 

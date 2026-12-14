@@ -2,7 +2,7 @@ use suyan_engine::*;
 use suyan_core::*;
 use std::{fs,collections::HashMap,time::{Instant,Duration},sync::mpsc};
 use async_channel::Sender;
-pub enum Display {Show(Frame,Settings,Anchor),Hide,Quit}
+pub enum Display {Show(Frame,Option<EmojiPanel>,Settings,Anchor),Hide,Quit}
 struct Entry{session:Session,app:String,touched:Instant,reload_pending:bool}
 pub fn start(ui:Sender<Display>)->anyhow::Result<()>{
     let mut e=Engine::open()?;
@@ -77,16 +77,16 @@ pub fn start(ui:Sender<Display>)->anyhow::Result<()>{
                 let switch=matches!(k,Key::Shift);
                 f=entry.session.input(k);
                 entry.session.frame.serial=r.serial;
-                if shown==id && f.choices.is_empty() {shown=0;let _=ui.try_send(Display::Hide);}
+                if shown==id && f.choices.is_empty() && !f.emoji {shown=0;let _=ui.try_send(Display::Hide);}
                 if switch&&e.settings.remember{
                     saved.insert(entry.app.clone(),f.english);dirty=true;
                 }
             }
             Action::Show(a)=>{
                 let Some(entry)=sessions.get(&id) else{continue};
-                if !entry.session.frame.choices.is_empty() {
+                if !entry.session.frame.choices.is_empty() || entry.session.frame.emoji {
                     shown=id;
-                    let _=ui.try_send(Display::Show(entry.session.frame.clone(),e.settings.clone(),a));
+                    let _=ui.try_send(Display::Show(entry.session.frame.clone(),entry.session.emoji_panel(),e.settings.clone(),a));
                 }
             }
         }

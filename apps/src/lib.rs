@@ -4,6 +4,9 @@ pub mod native;
 pub mod broker;
 
 pub const FAMILY:&str="Microsoft YaHei UI";
+pub const EMOJI_FAMILY:&str="Segoe UI Emoji";
+pub const EMOJI_PANEL_WIDTH:f32=368.;
+pub const EMOJI_PANEL_HEIGHT:f32=304.;
 #[derive(Clone,Copy)]
 pub struct Colors{pub base:u32,pub panel:u32,pub fg:u32,pub dim:u32,pub border:u32,pub active:u32,pub accent:u32,pub hover:u32}
 pub fn palette(w:&Window,cfg:&Settings)->Colors{
@@ -26,6 +29,124 @@ pub fn candidates(f:&Frame,sz:f32,c:Colors,click:impl Fn(usize,&mut Window,&mut 
             .on_mouse_down(MouseButton::Left,move|_,w,cx|cb(i,w,cx)));
     }
     line
+}
+pub fn emoji_panel(
+    panel:&EmojiPanel,
+    c:Colors,
+    on_pick:impl Fn(u16,&mut Window,&mut App)+Clone+'static,
+    on_cmd:impl Fn(u16,&mut Window,&mut App)+Clone+'static,
+)->Div{
+    let searching=!panel.query.is_empty();
+    let show_badges=searching
+        &&!panel.query.starts_with('+')
+        &&!panel.query.starts_with('-')
+        &&!panel.query.chars().all(|ch|ch.is_ascii_digit());
+
+    let mut header=div().h(px(26.)).flex().items_center().justify_between().px(px(4.))
+        .child(
+            div().flex().items_center().gap(px(4.)).min_w_0().overflow_hidden()
+                .child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(c.accent)).child(":"))
+                .child(if searching{
+                    div().text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(c.fg)).truncate().child(panel.query.clone())
+                }else{
+                    div().text_size(px(12.)).text_color(rgb(c.dim)).truncate().child("输入短码或拼音，如 smile / xiao")
+                }),
+        );
+    if searching{
+        header=header.child(div().flex_none().text_size(px(11.)).text_color(rgb(c.dim)).child(format!("{} 个",panel.total_matches)));
+    }
+
+    let mut tabs=div().h(px(24.)).flex().items_center().gap(px(2.));
+    for (idx,cat) in panel.categories.iter().enumerate(){
+        let active=!searching&&panel.category==idx;
+        let cmd=on_cmd.clone();
+        tabs=tabs.child(
+            div().id(("etab",idx)).flex_1().h(px(22.)).flex().items_center().justify_center()
+                .rounded(px(4.)).cursor_pointer().text_size(px(11.)).whitespace_nowrap()
+                .when(active,|b|b.bg(rgb(c.active)).text_color(rgb(c.accent)).font_weight(FontWeight::SEMIBOLD))
+                .when(!active,|b|b.text_color(rgb(c.dim)).when(searching,|b|b.opacity(0.65)).hover(move|b|b.bg(rgb(c.hover)).text_color(rgb(c.fg))))
+                .child(*cat)
+                .on_mouse_down(MouseButton::Left,move|_,w,cx|cmd(idx as u16,w,cx)),
+        );
+    }
+
+    let wheel_cmd=on_cmd.clone();
+    let mut grid=div().id("emoji-grid").h(px(188.)).flex().flex_col().gap(px(2.))
+        .on_scroll(move|e,w,cx|{
+            let dy=f32::from(e.delta.pixel_delta(px(20.)).y);
+            if dy>0.{wheel_cmd(0x100,w,cx);}
+            else if dy<0.{wheel_cmd(0x101,w,cx);}
+        });
+
+    if panel.items.is_empty(){
+        grid=grid.items_center().justify_center().gap(px(4.))
+            .child(div().text_size(px(13.)).text_color(rgb(c.fg)).child("未找到匹配的表情"))
+            .child(div().text_size(px(11.)).text_color(rgb(c.dim)).child("按 Enter 输入原文，或按 Backspace 修改"));
+    }else{
+        for (r,chunk) in panel.items.chunks(EMOJI_COLS).enumerate(){
+            let mut row=div().flex().items_center().gap(px(2.));
+            for (col,cell) in chunk.iter().enumerate(){
+                let idx=r*EMOJI_COLS+col;
+                let selected=idx==panel.selected;
+                let pick=on_pick.clone();
+                let id=cell.id;
+                let mut tile=div().id(("emoji",idx)).relative().w(px(42.)).h(px(36.))
+                    .flex().items_center().justify_center().rounded(px(6.)).border_1().cursor_pointer()
+                    .when(selected,|b|b.bg(rgb(c.active)).border_color(rgb(c.accent)))
+                    .when(!selected,|b|b.border_color(rgba(0)).hover(move|b|b.bg(rgb(c.hover))))
+                    .child(div().font_family(EMOJI_FAMILY).text_size(px(20.)).child(cell.glyph))
+                    .on_mouse_down(MouseButton::Left,move|_,w,cx|pick(id,w,cx));
+                if show_badges&&idx<9{
+                    tile=tile.child(
+                        div().absolute().top(px(1.)).left(px(3.)).font_family("Segoe UI")
+                            .text_size(px(9.)).text_color(rgb(if selected{c.accent}else{c.dim}))
+                            .child((idx+1).to_string()),
+                    );
+                }
+                row=row.child(tile);
+            }
+            grid=grid.child(row);
+        }
+    }
+
+    let left_status=if let Some(sel)=panel.items.get(panel.selected){
+        let mut s=div().flex().items_center().gap(px(6.)).flex_1().min_w_0().overflow_hidden();
+        if !sel.shortcode.is_empty(){
+            s=s.child(div().text_size(px(11.)).text_color(rgb(c.accent)).whitespace_nowrap().child(format!(":{}:",sel.shortcode)));
+        }
+        s.child(div().text_size(px(11.)).text_color(rgb(c.dim)).truncate().child(sel.name))
+    }else{
+        div().flex_1().min_w_0().text_size(px(11.)).text_color(rgb(c.dim)).truncate().child(":: 冒号 · Tab 分类 · Esc 取消")
+    };
+
+    let prev_cmd=on_cmd.clone();
+    let next_cmd=on_cmd;
+    let footer=div().h(px(24.)).flex().items_center().justify_between().gap(px(8.)).px(px(4.))
+        .child(left_status)
+        .child(
+            div().flex().items_center().gap(px(2.)).flex_none().text_size(px(11.)).text_color(rgb(c.dim))
+                .child(
+                    div().id("eprev").px(px(5.)).py(px(1.)).rounded(px(4.)).cursor_pointer()
+                        .hover(move|b|b.bg(rgb(c.hover)).text_color(rgb(c.fg)))
+                        .child("<")
+                        .on_mouse_down(MouseButton::Left,move|_,w,cx|prev_cmd(0x100,w,cx)),
+                )
+                .child(div().px(px(3.)).font_family("Segoe UI").child(format!("{}/{}",panel.page+1,panel.total_pages.max(1))))
+                .child(
+                    div().id("enext").px(px(5.)).py(px(1.)).rounded(px(4.)).cursor_pointer()
+                        .hover(move|b|b.bg(rgb(c.hover)).text_color(rgb(c.fg)))
+                        .child(">")
+                        .on_mouse_down(MouseButton::Left,move|_,w,cx|next_cmd(0x101,w,cx)),
+                ),
+        );
+
+    div().w(px(EMOJI_PANEL_WIDTH)).h(px(EMOJI_PANEL_HEIGHT)).flex().flex_col().gap(px(8.)).p(px(8.))
+        .bg(rgb(c.panel)).border_1().border_color(rgb(c.border)).rounded(px(8.))
+        .font_family(FAMILY).text_color(rgb(c.fg))
+        .child(header)
+        .child(tabs)
+        .child(grid)
+        .child(footer)
 }
 pub fn desktop<V:Render+'static>(name:&'static str,width:f32,height:f32,make:impl FnOnce(&mut Window,&mut App)->Entity<V>+'static){
     gpui_platform::application().run(move|cx|{

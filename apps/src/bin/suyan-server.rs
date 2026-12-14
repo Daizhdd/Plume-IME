@@ -11,6 +11,7 @@ use windows::{
 };
 struct Popup {
     f: Frame,
+    emoji: Option<EmojiPanel>,
     cfg: Settings,
     a: suyan_core::Anchor,
     width: f32,
@@ -21,15 +22,25 @@ impl Render for Popup {
     fn render(&mut self, w: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let a = self.a;
         let seq = self.f.serial;
+        let c = palette(w, &self.cfg);
         if std::env::var_os("SUYAN_DEBUG_WINDOW").is_some() {
             eprintln!("drawing {} {:?}", self.f.choices.len(), w.viewport_size());
         }
-        candidates(
-            &self.f,
-            self.cfg.font as f32,
-            palette(w, &self.cfg),
-            move |i, _, _| native::choose(a, i, seq),
-        )
+        if let Some(panel) = &self.emoji {
+            emoji_panel(
+                panel,
+                c,
+                move |id, _, _| native::pick_emoji(a, id, seq),
+                move |cmd, _, _| native::emoji_cmd(a, cmd, seq),
+            )
+        } else {
+            candidates(
+                &self.f,
+                self.cfg.font as f32,
+                c,
+                move |i, _, _| native::choose(a, i, seq),
+            )
+        }
     }
 }
 
@@ -97,6 +108,7 @@ fn main() {
                 native::init(native::handle(w));
                 cx.new(|_| Popup {
                     f: Frame::default(),
+                    emoji: None,
                     cfg: Settings::default(),
                     a: suyan_core::Anchor::default(),
                     width: 0.,
@@ -122,46 +134,56 @@ fn main() {
                     window.update(cx, |v, w, cx| {
                         let hwnd = native::handle(w);
                         match display {
-                            Display::Show(f, cfg, a) => {
-                                let sz = cfg.font as f32;
-                                let text_changed = v.f.choices != f.choices || v.cfg.font != cfg.font || v.width == 0.;
-                                let width = if text_changed {
-                                    10. + f.choices
-                                        .iter()
-                                        .map(|t| {
-                                            let run = TextRun {
-                                                len: t.len(),
-                                                font: font(FAMILY),
-                                                color: rgb(0).into(),
-                                                background_color: None,
-                                                underline: None,
-                                                strikethrough: None,
-                                            };
-                                            let line = w.text_system().layout_line(
-                                                t.clone(),
-                                                px(sz),
-                                                &[run],
-                                                None,
-                                            );
-                                            f32::from(line.width).ceil() + 30.
-                                        })
-                                        .sum::<f32>()
+                            Display::Show(f, emoji, cfg, a) => {
+                                let is_emoji = emoji.is_some();
+                                let (width, height, text_changed) = if is_emoji {
+                                    (EMOJI_PANEL_WIDTH, EMOJI_PANEL_HEIGHT, v.emoji != emoji)
                                 } else {
-                                    v.width
+                                    let sz = cfg.font as f32;
+                                    let text_changed = v.emoji.is_some()
+                                        || v.f.choices != f.choices
+                                        || v.cfg.font != cfg.font
+                                        || v.width == 0.;
+                                    let width = if text_changed {
+                                        10. + f.choices
+                                            .iter()
+                                            .map(|t| {
+                                                let run = TextRun {
+                                                    len: t.len(),
+                                                    font: font(FAMILY),
+                                                    color: rgb(0).into(),
+                                                    background_color: None,
+                                                    underline: None,
+                                                    strikethrough: None,
+                                                };
+                                                let line = w.text_system().layout_line(
+                                                    t.clone(),
+                                                    px(sz),
+                                                    &[run],
+                                                    None,
+                                                );
+                                                f32::from(line.width).ceil() + 30.
+                                            })
+                                            .sum::<f32>()
+                                    } else {
+                                        v.width
+                                    };
+                                    (width, sz + 24., text_changed)
                                 };
-                                let height = sz + 24.;
                                 let key = (a, width.ceil() as i32, height.ceil() as i32);
                                 let place_needed = !v.visible || v.placed != Some(key);
                                 let visual_changed = text_changed
                                     || !v.visible
+                                    || v.emoji != emoji
                                     || v.f.selected != f.selected
                                     || v.f.serial != f.serial
                                     || v.cfg.theme != cfg.theme
                                     || v.a != a;
                                 v.f = f;
+                                v.emoji = emoji;
                                 v.a = a;
                                 v.cfg = cfg;
-                                v.width = width;
+                                v.width = if is_emoji { 0. } else { width };
                                 v.visible = true;
                                 v.placed = Some(key);
                                 if place_needed {
@@ -180,6 +202,7 @@ fn main() {
                                     v.visible = false;
                                     v.placed = None;
                                 }
+                                v.emoji = None;
                                 None
                             }
                         }

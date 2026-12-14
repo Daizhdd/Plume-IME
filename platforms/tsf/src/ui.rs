@@ -10,12 +10,38 @@ unsafe extern "system" fn messages(h:HWND,msg:u32,w:WPARAM,l:LPARAM,_:usize,data
         }
         return LRESULT(0)
     }
+    else if msg==PICK_EMOJI{
+        if let Some(s)=(*p).upgrade() && s.current.borrow().serial==l.0 as u32
+            && s.current.borrow().emoji && w.0<=u16::MAX as usize
+            && let Some(c)=s.context.borrow().clone(){
+            s.key(&c,Key::PickEmoji(w.0 as u16));
+        }
+        return LRESULT(0)
+    }
+    else if msg==EMOJI_CMD{
+        if let Some(s)=(*p).upgrade() && s.current.borrow().serial==l.0 as u32
+            && s.current.borrow().emoji && let Some(c)=s.context.borrow().clone(){
+            let key=match w.0 {
+                0..16 => Some(Key::EmojiTab(w.0 as u8)),
+                0x100 => Some(Key::Prev),
+                0x101 => Some(Key::Next),
+                _ => None,
+            };
+            if let Some(k)=key { s.key(&c,k); }
+        }
+        return LRESULT(0)
+    }
     DefSubclassProc(h,msg,w,l)
 }
 pub unsafe fn install(s:&Rc<State>,manager:&ITfThreadMgr){
     if let Ok(h)=CreateWindowExW(WINDOW_EX_STYLE(0),w!("STATIC"),w!("SuyanIME"),WINDOW_STYLE(0),0,0,0,0,Some(HWND_MESSAGE),None,None,None){
         let p=Box::into_raw(Box::new(Rc::downgrade(s)));
-        if SetWindowSubclass(h,Some(messages),1,p as usize).as_bool(){s.sink.set(h)}
+        if SetWindowSubclass(h,Some(messages),1,p as usize).as_bool(){
+            for msg in [CLICK, PICK_EMOJI, EMOJI_CMD] {
+                let _=ChangeWindowMessageFilterEx(h, msg, MSGFLT_ALLOW, None);
+            }
+            s.sink.set(h);
+        }
         else{drop(Box::from_raw(p));let _=DestroyWindow(h);}
     }
     if let Ok(items)=manager.cast::<ITfLangBarItemMgr>(){

@@ -41,3 +41,9 @@ pub fn place(h:HWND,a:Anchor,width:f32,height:f32)->bool{unsafe{
 pub fn choose(a:Anchor,i:usize,serial:u32){unsafe{
     let _=PostMessageW(Some(HWND(a.sink as _)),CLICK,WPARAM(i),LPARAM(serial as isize));
 }}
+pub fn pick_emoji(a:Anchor,id:u16,serial:u32){unsafe{
+    let _=PostMessageW(Some(HWND(a.sink as _)),PICK_EMOJI,WPARAM(id as usize),LPARAM(serial as isize));
+}}
+pub fn emoji_cmd(a:Anchor,cmd:u16,serial:u32){unsafe{
+    let _=PostMessageW(Some(HWND(a.sink as _)),EMOJI_CMD,WPARAM(cmd as usize),LPARAM(serial as isize));
+}}
