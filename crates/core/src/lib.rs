@@ -49,7 +49,7 @@ pub enum Key {
     // Literal half-width numeric separator or keypad arithmetic operator.
     Numpad(char)
 }
-#[derive(Clone,Copy,Default,Debug,Serialize,Deserialize)]
+#[derive(Clone,Copy,Default,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct Anchor {pub owner:i64,pub sink:i64,pub left:i32,pub top:i32,pub bottom:i32}
 #[derive(Clone,Debug,Serialize,Deserialize)]
 pub enum Action {

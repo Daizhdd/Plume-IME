@@ -1,0 +1,165 @@
+--- a/src/rime/dict/table.cc
++++ b/src/rime/dict/table.cc
+@@ -197,6 +197,8 @@
+         syllable_id >= static_cast<SyllableId>(lv1_index_->size))
+       return TableAccessor();
+     auto node = &lv1_index_->at[syllable_id];
++    if (node->entries.size == 0)
++      return TableAccessor();
+     return TableAccessor(add_syllable(index_code_, syllable_id), &node->entries,
+                          credibility, quality_len);
+   } else if (level_ == 1 || level_ == 2) {
+@@ -204,12 +206,12 @@
+     if (!index)
+       return TableAccessor();
+     auto node = find_node(index->begin(), index->end(), syllable_id);
+-    if (node == index->end())
++    if (node == index->end() || node->entries.size == 0)
+       return TableAccessor();
+     return TableAccessor(add_syllable(index_code_, syllable_id), &node->entries,
+                          credibility, quality_len);
+   } else if (level_ == 3) {
+-    if (!lv4_index_)
++    if (!lv4_index_ || lv4_index_->size == 0)
+       return TableAccessor();
+     return TableAccessor(index_code_, lv4_index_, credibility, quality_len);
+   }
+@@ -657,58 +659,97 @@
+   if (!result || !index_ || start_pos >= syll_graph.interpreted_length)
+     return false;
+   result->clear();
+-  std::queue<pair<size_t, TableQuery>> q;
+-  TableQuery initial_state(index_);
+-  q.push({start_pos, initial_state});
+-  while (!q.empty()) {
+-    size_t current_pos = q.front().first;
+-    TableQuery query(q.front().second);
+-    q.pop();
++  Code index_code;
++  index_code.reserve(Code::kIndexCodeMaxLength);
++
++  // Zero-allocation in-place DFS over the 3-level table index.
++  auto dfs = [&](auto&& self,
++                 size_t current_pos,
++                 size_t level,
++                 double cred_sum,
++                 double qlen_sum,
++                 table::TrunkIndex* lv2,
++                 table::TrunkIndex* lv3,
++                 table::TailIndex* lv4) -> void {
+     auto index = syll_graph.indices.find(current_pos);
+     if (index == syll_graph.indices.end()) {
+-      continue;
+-    }
+-    if (query.level() == Code::kIndexCodeMaxLength) {
+-      TableAccessor accessor(query.Access(-1));
+-      if (!accessor.exhausted()) {
+-        (*result)[current_pos].push_back(accessor);
++      return;
++    }
++    if (level == Code::kIndexCodeMaxLength) {
++      if (lv4 && lv4->size > 0) {
++        (*result)[current_pos].emplace_back(index_code, lv4, cred_sum, qlen_sum);
+       }
+-      continue;
++      return;
+     }
+     for (const auto& spellings : index->second) {
+       SyllableId syll_id = spellings.first;
++      const List<table::Entry>* entries_list = nullptr;
++      table::TrunkIndex* next_lv2 = lv2;
++      table::TrunkIndex* next_lv3 = lv3;
++      table::TailIndex* next_lv4 = lv4;
++      bool can_advance = false;
++
++      if (level == 0) {
++        if (syll_id < 0 || syll_id >= static_cast<SyllableId>(index_->size))
++          continue;
++        auto* node = &index_->at[syll_id];
++        if (node->entries.size > 0)
++          entries_list = &node->entries;
++        if (node->next_level) {
++          next_lv2 = &node->next_level->trunk();
++          can_advance = true;
++        }
++      } else if (level == 1) {
++        if (!lv2)
++          continue;
++        auto* node = find_node(lv2->begin(), lv2->end(), syll_id);
++        if (node == lv2->end())
++          continue;
++        if (node->entries.size > 0)
++          entries_list = &node->entries;
++        if (node->next_level) {
++          next_lv3 = &node->next_level->trunk();
++          can_advance = true;
++        }
++      } else {  // level == 2
++        if (!lv3)
++          continue;
++        auto* node = find_node(lv3->begin(), lv3->end(), syll_id);
++        if (node == lv3->end())
++          continue;
++        if (node->entries.size > 0)
++          entries_list = &node->entries;
++        if (node->next_level) {
++          next_lv4 = &node->next_level->tail();
++          can_advance = true;
++        }
++      }
++
++      if (!entries_list && !can_advance)
++        continue;
++
++      index_code.push_back(syll_id);
+       for (auto props : spellings.second) {
+         size_t end_pos = props->end_pos;
+-
+-        double penalty = 0.0;
+-        if (false) {
+-          size_t last_pos = query.last_pos();
+-          if (props->ambiguous_source_positions.count(last_pos)) {
+-            penalty = kPenaltyForAmbiguousSyllable;
+-            DLOG(INFO) << "conditional penalty applied: ambiguous path ["
+-                       << last_pos << ", " << end_pos << ")";
+-          }
++        double next_cred = cred_sum + props->credibility;
++        double delta_qlen =
++            (props->type == kNormalSpelling ? 1.0 : 0.0) * (end_pos - current_pos);
++        double next_qlen = qlen_sum + delta_qlen;
++
++        if (entries_list) {
++          (*result)[end_pos].emplace_back(index_code, entries_list, next_cred,
++                                          next_qlen);
+         }
+-        double next_credibility = props->credibility + penalty;
+-
+-        // 全碼匹配長度積分
+-        bool is_normal_spelling = props->type == kNormalSpelling;
+-        double delta_quality_len =
+-            (is_normal_spelling ? 1.0 : 0.0) * (end_pos - current_pos);
+-        TableAccessor accessor =
+-            query.Access(syll_id, next_credibility, delta_quality_len);
+-        if (!accessor.exhausted()) {
+-          (*result)[end_pos].push_back(accessor);
+-        }
+-        if (end_pos < syll_graph.interpreted_length &&
+-            query.Advance(syll_id, next_credibility, delta_quality_len,
+-                          current_pos)) {
+-          q.push({end_pos, query});
+-          query.Backdate();
++        if (can_advance && end_pos < syll_graph.interpreted_length) {
++          self(self, end_pos, level + 1, next_cred, next_qlen, next_lv2,
++               next_lv3, next_lv4);
+         }
+       }
+-    }
+-  }
++      index_code.pop_back();
++    }
++  };
++
++  dfs(dfs, start_pos, 0, 0.0, 0.0, nullptr, nullptr, nullptr);
+   return !result->empty();
+ }
+ 

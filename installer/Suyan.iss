@@ -1,5 +1,5 @@
 #define AppName "lyshen拼音"
-#define Version "0.1.5"
+#define Version "0.1.6"
 ; Applications retain a loaded TIP until exit. Bind new sessions to the
 ; updated files without interrupting old sessions or waiting for a reboot.
 #define Tip64 "lyshen_tsf-" + Version + ".dll"

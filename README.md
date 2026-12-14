@@ -10,7 +10,7 @@ lyshen拼音是一款面向 Windows 的本地简体中文输入法，适合在�
 
 ## 开始使用
 
-当前版本为 **0.1.5**。仓库提供源码，安装包由本地构建生成。准备 x64 Windows、PowerShell 7、Rustup、Visual Studio C++ 桌面开发工具和 Windows SDK，详见[构建指南](CONTRIBUTING.md)。
+当前版本为 **0.1.6**。仓库提供源码，安装包由本地构建生成。准备 x64 Windows、PowerShell 7、Rustup、Visual Studio C++ 桌面开发工具（含 CMake / Ninja）和 Windows SDK，详见[构建指南](CONTRIBUTING.md)。
 
 ```powershell
 git clone https://github.com/lss1314dks/lyshen-pinyin.git
@@ -19,6 +19,8 @@ rustup target add i686-pc-windows-msvc
 .\scripts\build.ps1
 .\dist\lyshen-Setup.exe
 ```
+
+> 默认构建会自动应用 [patches/librime-1.18.0](patches/librime-1.18.0) 中的两份极简性能优化补丁并自编 `rime.dll`；如需使用官方预编译 `rime.dll`，可运行 `.\scripts\build.ps1 -OfficialRime`。
 
 安装需要管理员权限。保留微软拼音，用 **Win + 空格** 选中 lyshen拼音。在记事本输入 `nihao`，确认候选出现“你好”，按空格提交。可随时用同一快捷键切回。
 
@@ -38,9 +40,10 @@ rustup target add i686-pc-windows-msvc
 
 Windows TSF 组件负责按键、输入框中的拼音和候选窗。Rust 后台通过 librime 1.18.0 生成候选，GPUI 用于设置与试打。主词库来自雾凇拼音，另有万象、袖珍简化字拼音的精选词条和开发术语。输入转换在本机完成。微软拼音个人词表可自行导入，安装包不含个人词条。
 
-## 验证范围
+## 验证范围与性能优化
 
-[0.1.5 验收记录](docs/input-verification-0.1.5.md)中，32 位和 64 位 RichEdit 宿主各通过 26 项。基础方案在 120 条人工样例中有 100 条首选整句完全匹配。可选万象模型提高到 105 条，但有 9 条原先正确的句子出错，按键延迟也上升，因此默认关闭。该版本尚未在 JetBrains 和 Windows Terminal 中逐项复测。
+- **0.1.6 性能与稳定性优化**：详见[0.1.6 性能优化方案与验收报告](docs/performance-optimization-0.1.6.md)。通过 `librime 1.18.0` 两份极简补丁（`Table::Query` 零分配原地回溯 DFS + 长输入 `Syllabifier` 逐顶点支配剪枝）与本仓全链路降噪/超时一致性修复，在保持 **120 句整句 100/120、85 开发词 85/85、184 混输词 177/184 首选（184/184 可见提交）及模糊音 0～7 掩码零退化**的前提下，120 句整句引擎 P95 降至 **< 1 ms**，180 字母连续输入峰值从 53～104 ms 降至 **~3 ms**（彻底消除 80 ms 客户端超时风险）。
+- **0.1.5 基础功能验收**：[0.1.5 验收记录](docs/input-verification-0.1.5.md)中，32 位和 64 位 RichEdit 宿主各通过 26 项；可选万象模型仍默认关闭。JetBrains IDE 和 Windows Terminal 的逐项交互复测仍待后续版本补齐。
 
 ## 反馈与许可
 

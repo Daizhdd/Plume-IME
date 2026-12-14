@@ -18,14 +18,14 @@ pub fn init(h:HWND){unsafe{
     let _=DwmSetWindowAttribute(h,DWMWA_WINDOW_CORNER_PREFERENCE,(&DWMWCP_ROUND as *const DWM_WINDOW_CORNER_PREFERENCE).cast(),4);
 }}
 pub fn hide(h:HWND){unsafe{let _=ShowWindow(h,SW_HIDE);SetWindowLongPtrW(h,GWLP_HWNDPARENT,0);}}
-pub fn place(h:HWND,a:Anchor,width:f32,height:f32){unsafe{
+pub fn place(h:HWND,a:Anchor,width:f32,height:f32)->bool{unsafe{
     let owner=HWND(a.owner as _);
     if !owner.is_invalid() && (!IsWindow(Some(owner)).as_bool()||GetAncestor(owner,GA_ROOT)!=GetAncestor(GetForegroundWindow(),GA_ROOT)){
-        hide(h);return;
+        hide(h);return false;
     }
     let monitor=MonitorFromPoint(POINT{x:a.left,y:a.top},MONITOR_DEFAULTTONEAREST);
     let mut info=MONITORINFO{cbSize:std::mem::size_of::<MONITORINFO>() as _,..Default::default()};
-    if !GetMonitorInfoW(monitor,&mut info).as_bool(){return;}
+    if !GetMonitorInfoW(monitor,&mut info).as_bool(){return false;}
     let r=info.rcWork;
     let mut dx=96;let mut dy=96;
     let _=GetDpiForMonitor(monitor,MDT_EFFECTIVE_DPI,&mut dx,&mut dy);
@@ -36,6 +36,7 @@ pub fn place(h:HWND,a:Anchor,width:f32,height:f32){unsafe{
     let y=if a.bottom+gap+t<=r.bottom{a.bottom+gap}else{a.top-gap-t}.clamp(r.top,r.bottom-t);
     SetWindowLongPtrW(h,GWLP_HWNDPARENT,a.owner as isize);
     let _=SetWindowPos(h,Some(HWND_TOPMOST),x,y,w,t,SWP_NOACTIVATE|SWP_SHOWWINDOW|SWP_NOOWNERZORDER);
+    true
 }}
 pub fn choose(a:Anchor,i:usize,serial:u32){unsafe{
     let _=PostMessageW(Some(HWND(a.sink as _)),CLICK,WPARAM(i),LPARAM(serial as isize));

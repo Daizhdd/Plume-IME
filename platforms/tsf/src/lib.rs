@@ -13,7 +13,7 @@ struct Service { state:Rc<State> }
 #[derive(Default)]
 struct State {
     tid:Cell<u32>,manager:RefCell<Option<ITfThreadMgr>>,cookie:Cell<Option<u32>>,
-    session:Cell<u64>, serial:Cell<u32>, connected:Cell<bool>,secure:Cell<bool>,
+    session:Cell<u64>, serial:Cell<u32>, connected:Cell<bool>,had_session:Cell<bool>,secure:Cell<bool>,
     context:RefCell<Option<ITfContext>>,composition:RefCell<Option<ITfComposition>>,
     tap:RefCell<ShiftTap>,current:RefCell<Frame>,sink:Cell<HWND>,
     ui:Cell<Option<u32>>, visible:Cell<bool>, layout:Cell<Option<u32>>,last:Cell<Option<Anchor>>,
@@ -43,7 +43,7 @@ impl State{
         if self.secure.get(){return false}
         let exe=std::env::current_exe().unwrap_or_default().to_string_lossy().to_lowercase();
         if let Some(f)=self.ask(Action::Focus(exe)){
-            self.connected.set(true);self.set_frame(f);return true
+            self.connected.set(true);self.had_session.set(true);self.set_frame(f);return true
         }
         unsafe{
             let now=windows::Win32::System::SystemInformation::GetTickCount64();
@@ -62,7 +62,7 @@ impl State{
     fn reset(self:&Rc<Self>){
         self.tap.replace(ShiftTap::default());
         self.end_ui();
-        if self.connected.get(){self.ask(Action::Blur);}
+        if self.had_session.replace(false){self.ask(Action::Blur);}
         self.connected.set(false);
         self.last_digit.set(false);
         let english = self.current.borrow().english;

@@ -13,9 +13,10 @@ pub fn start(ui:Sender<Display>)->anyhow::Result<()>{
         let tx=tx.clone();
         std::thread::spawn(move||{
             let _=ipc::serve(|r|{
+                let wait=ipc::broker_timeout(&r.action);
                 let (reply,recv)=mpsc::sync_channel(1);
                 if tx.try_send((r,reply)).is_err(){return Frame::default();}
-                recv.recv_timeout(Duration::from_millis(100)).unwrap_or_default()
+                recv.recv_timeout(wait).unwrap_or_default()
             });
         });
     }
@@ -23,6 +24,7 @@ pub fn start(ui:Sender<Display>)->anyhow::Result<()>{
     let mut sessions:HashMap<u64,Entry>=HashMap::new();
     let mut pool=vec![e.session(false)?];let mut shown=0;
     let mut dirty=false;
+    let mut last_maint=Instant::now();
     loop{
         let (r,reply)=match rx.recv_timeout(Duration::from_secs(1)){
             Ok(pair)=>pair,
@@ -30,9 +32,15 @@ pub fn start(ui:Sender<Display>)->anyhow::Result<()>{
             Err(_)=>{
                 if dirty {persist(&saved);dirty=false;}
                 sessions.retain(|i,s|*i==shown||s.touched.elapsed()<Duration::from_secs(600));
+                last_maint=Instant::now();
                 continue
             }
         };
+        if last_maint.elapsed()>=Duration::from_secs(30) {
+            sessions.retain(|i,s|*i==shown||s.touched.elapsed()<Duration::from_secs(600));
+            if dirty {persist(&saved);dirty=false;}
+            last_maint=Instant::now();
+        }
         let mut f=Frame{eaten:true,..Default::default()};
         let id=r.session;
         match r.action {
@@ -45,6 +53,7 @@ pub fn start(ui:Sender<Display>)->anyhow::Result<()>{
                     entry.reload_pending = !entry.session.frame.preedit.is_empty();
                     if !entry.reload_pending {entry.session=e.session(entry.session.frame.english)?;}
                 }
+                if sessions.is_empty() {pool.push(e.session(false)?);}
             }
             Action::Focus(app)=>{
                 let english=e.settings.remember&&saved.get(&app).copied().unwrap_or(false);
@@ -68,6 +77,7 @@ pub fn start(ui:Sender<Display>)->anyhow::Result<()>{
                 let switch=matches!(k,Key::Shift);
                 f=entry.session.input(k);
                 entry.session.frame.serial=r.serial;
+                if shown==id && f.choices.is_empty() {shown=0;let _=ui.try_send(Display::Hide);}
                 if switch&&e.settings.remember{
                     saved.insert(entry.app.clone(),f.english);dirty=true;
                 }

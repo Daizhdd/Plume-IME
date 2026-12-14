@@ -10,7 +10,7 @@ Try typing `gitfenzhi` and pressing Space to insert **Git分支**. Type `cargote
 
 ## Get started
 
-Version **0.1.5** is distributed here as source. Build the installer on x64 Windows with PowerShell 7, Rustup, Visual Studio C++ desktop tools and a Windows SDK. See the [build guide](CONTRIBUTING.md) for prerequisites.
+Version **0.1.6** is distributed here as source. Build the installer on x64 Windows with PowerShell 7, Rustup, Visual Studio C++ desktop tools (including CMake/Ninja) and a Windows SDK. See the [build guide](CONTRIBUTING.md) for prerequisites.
 
 ```powershell
 git clone https://github.com/lss1314dks/lyshen-pinyin.git
@@ -19,6 +19,8 @@ rustup target add i686-pc-windows-msvc
 .\scripts\build.ps1
 .\dist\lyshen-Setup.exe
 ```
+
+> By default, `build.ps1` compiles `librime 1.18.0` with two minimal performance patches from [patches/librime-1.18.0](patches/librime-1.18.0). Pass `-OfficialRime` to package the unmodified upstream `rime.dll` instead.
 
 Installation requires administrator privileges. Keep Microsoft Pinyin installed. Press **Win + Space** to select **lyshen拼音**. In Notepad, type `nihao`, look for 你好 and press Space to commit it. Use the same shortcut to switch back.
 
@@ -38,9 +40,10 @@ The Start menu provides settings and a practice window. Adjust the candidate cou
 
 Windows Text Services Framework (TSF) components handle keys, inline composition and the candidate window. A Rust server uses librime 1.18.0 to generate candidates locally. GPUI powers settings and the practice window. Rime Ice supplies the main dictionaries, supplemented by selected Wanxiang and Pinyin Simplified entries and developer vocabulary. Importing personal Microsoft Pinyin entries is optional. The installer contains no personal entries.
 
-## Validation
+## Validation & Performance
 
-Both x86 and x64 RichEdit hosts passed 26 checks each in the [0.1.5 report, in Chinese](docs/input-verification-0.1.5.md). The default configuration matched the expected first candidate on 100 of 120 hand-written sentences. The optional Wanxiang model scored 105 but broke nine previously correct cases and increased latency. It remains off by default. JetBrains IDEs and Windows Terminal have not been retested case by case for this version.
+- **0.1.6 performance & stability release**: See the [0.1.6 optimization & verification report, in Chinese](docs/performance-optimization-0.1.6.md). Two minimal, reversible `librime 1.18.0` patches (zero-allocation DFS `Table::Query` and per-vertex dominance pruning in `Syllabifier` for long inputs) combined with Rust/TSF/Broker/GPUI waste elimination and timeout-consistency fixes cut 120-sentence engine P95 latency to **< 1 ms** and 180-character stress peaks from 53–104 ms down to **~3 ms** (zero timeouts), while preserving **100/120 sentences**, **85/85 developer terms**, **184/184 mixed-language commits**, and fuzzy masks `0..7` parity.
+- **0.1.5 baseline validation**: Both x86 and x64 RichEdit hosts passed 26 checks each in the [0.1.5 report, in Chinese](docs/input-verification-0.1.5.md). The optional Wanxiang model remains off by default. Case-by-case interactive retesting in JetBrains IDEs and Windows Terminal remains pending.
 
 ## Feedback and licensing
 

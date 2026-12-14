@@ -13,6 +13,9 @@ struct Popup {
     f: Frame,
     cfg: Settings,
     a: suyan_core::Anchor,
+    width: f32,
+    visible: bool,
+    placed: Option<(suyan_core::Anchor, i32, i32)>,
 }
 impl Render for Popup {
     fn render(&mut self, w: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
@@ -96,6 +99,9 @@ fn main() {
                     f: Frame::default(),
                     cfg: Settings::default(),
                     a: suyan_core::Anchor::default(),
+                    width: 0.,
+                    visible: false,
+                    placed: None,
                 })
             },
         );
@@ -118,8 +124,9 @@ fn main() {
                         match display {
                             Display::Show(f, cfg, a) => {
                                 let sz = cfg.font as f32;
-                                let width = 10.
-                                    + f.choices
+                                let text_changed = v.f.choices != f.choices || v.cfg.font != cfg.font || v.width == 0.;
+                                let width = if text_changed {
+                                    10. + f.choices
                                         .iter()
                                         .map(|t| {
                                             let run = TextRun {
@@ -138,27 +145,57 @@ fn main() {
                                             );
                                             f32::from(line.width).ceil() + 30.
                                         })
-                                        .sum::<f32>();
+                                        .sum::<f32>()
+                                } else {
+                                    v.width
+                                };
+                                let height = sz + 24.;
+                                let key = (a, width.ceil() as i32, height.ceil() as i32);
+                                let place_needed = !v.visible || v.placed != Some(key);
+                                let visual_changed = text_changed
+                                    || !v.visible
+                                    || v.f.selected != f.selected
+                                    || v.f.serial != f.serial
+                                    || v.cfg.theme != cfg.theme
+                                    || v.a != a;
                                 v.f = f;
                                 v.a = a;
                                 v.cfg = cfg;
-                                cx.notify();
-                                w.refresh();
-                                Some((hwnd, a, width, sz + 24.))
+                                v.width = width;
+                                v.visible = true;
+                                v.placed = Some(key);
+                                if place_needed {
+                                    Some((hwnd, a, width, height))
+                                } else {
+                                    if visual_changed {
+                                        cx.notify();
+                                        w.refresh();
+                                    }
+                                    None
+                                }
                             }
                             _ => {
-                                native::hide(hwnd);
+                                if v.visible {
+                                    native::hide(hwnd);
+                                    v.visible = false;
+                                    v.placed = None;
+                                }
                                 None
                             }
                         }
                     })
                 });
                 if let Ok(Some((h, a, width, height))) = change {
-                    native::place(h, a, width, height);
+                    let shown = native::place(h, a, width, height);
                     let _ = cx.update(|cx| {
-                        window.update(cx, |_, w, cx| {
-                            w.refresh();
-                            cx.notify();
+                        window.update(cx, |v, w, cx| {
+                            if shown {
+                                w.refresh();
+                                cx.notify();
+                            } else {
+                                v.visible = false;
+                                v.placed = None;
+                            }
                         })
                     });
                 }

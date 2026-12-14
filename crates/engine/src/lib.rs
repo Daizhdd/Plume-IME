@@ -18,11 +18,12 @@ unsafe fn string(p:*const c_char)->String {
     if p.is_null(){String::new()}else{unsafe{CStr::from_ptr(p)}.to_string_lossy().into_owned()}
 }
 extern "C" fn receive(ptr:*mut std::ffi::c_void,kind:i32,p:*const c_char,caret:i32){
-    let f=unsafe{&mut *ptr.cast::<Frame>()};let s=unsafe{string(p)};
+    let f=unsafe{&mut *ptr.cast::<Frame>()};
     match kind {
-        0=>f.commit=s,
-        1=>{f.caret=s.get(..caret as usize).unwrap_or(&s).encode_utf16().count() as i32; f.preedit=s;}
-        _=>f.choices.push(s)
+        0=>f.commit=unsafe{string(p)},
+        1=>{let s=unsafe{string(p)};f.caret=s.get(..caret as usize).unwrap_or(&s).encode_utf16().count() as i32; f.preedit=s;}
+        3=>f.more=caret!=0,
+        _=>f.choices.push(unsafe{string(p)})
     }
 }
 struct Runtime;
@@ -63,12 +64,12 @@ impl Engine{
             unsafe{sy_free(id)};
             anyhow::bail!("Unable to load the exact spelling schema");
         }
-        Ok(Session{_rt:self.rt.clone(),id,exact,promoted:0,words:self.words.clone(),page_size:cfg.page,english,punct_default:cfg.chinese_punctuation,wide:false,
+        Ok(Session{_rt:self.rt.clone(),id,exact,exact_raw:String::new(),promoted:0,words:self.words.clone(),page_size:cfg.page,english,punct_default:cfg.chinese_punctuation,wide:false,
             chinese:cfg.chinese_punctuation,frame:Frame{english,..Default::default()},override_word:false,digit:false,quote:[false;2]})
     }
 }
 pub struct Session {
-    _rt:Rc<Runtime>, id:usize, exact:usize, promoted:usize, page_size:usize, words:Rc<HashMap<String,String>>,
+    _rt:Rc<Runtime>, id:usize, exact:usize, exact_raw:String, promoted:usize, page_size:usize, words:Rc<HashMap<String,String>>,
     punct_default:bool, english:bool,wide:bool,chinese:bool,override_word:bool,digit:bool,quote:[bool;2],pub frame:Frame
 }
 impl Drop for Session{fn drop(&mut self){unsafe{
@@ -78,14 +79,29 @@ impl Drop for Session{fn drop(&mut self){unsafe{
 impl Session{
     pub fn reset(&mut self,english:bool){self.english=english;self.chinese=self.punct_default;self.wide=false;self.digit=false;self.quote=[false;2];self.frame=self.finish(String::new());}
     pub fn raw(&self)->String{unsafe{string(sy_raw(self.id))}}
-    fn exact_rank(&self,raw:&str,f:&Frame)->usize {
+    fn raw_len(&self)->usize{
+        unsafe{let p=sy_raw(self.id);if p.is_null(){0}else{CStr::from_ptr(p).to_bytes().len()}}
+    }
+    fn exact_rank(&mut self,raw:&str,f:&Frame)->usize {
         if self.exact==0 || self.override_word || f.choices.len()<2 ||
             !raw.bytes().any(|c| b"aeiouv".contains(&c)) || !raw.bytes().all(|c|c.is_ascii_lowercase() || c==b'\'') ||
             !f.preedit.is_ascii() {return 0;}
-        let Ok(input)=CString::new(raw) else {return 0;};
         let mut strict=Frame::default();
         unsafe {
-            if sy_set_input(self.exact,input.as_ptr())==0 {return 0;}
+            if self.exact_raw != raw {
+                if raw.len()==self.exact_raw.len()+1 && raw.starts_with(&self.exact_raw) {
+                    sy_key(self.exact, raw.as_bytes()[raw.len()-1] as i32);
+                    self.exact_raw.push(raw.as_bytes()[raw.len()-1] as char);
+                } else if self.exact_raw.len()==raw.len()+1 && self.exact_raw.starts_with(raw) {
+                    sy_key(self.exact, 0xff08);
+                    self.exact_raw.pop();
+                } else {
+                    let Ok(input)=CString::new(raw) else {return 0;};
+                    if sy_set_input(self.exact,input.as_ptr())==0 {self.exact_raw.clear();return 0;}
+                    self.exact_raw.clear();
+                    self.exact_raw.push_str(raw);
+                }
+            }
             sy_snapshot(self.exact,0,1,std::ptr::from_mut(&mut strict).cast(),receive);
         }
         let Some(best)=strict.choices.first() else {return 0;};
@@ -95,15 +111,22 @@ impl Session{
     }
     fn snapshot(&mut self,page:usize,sel:usize)->Frame{
         let mut f=Frame{english:self.english,eaten:true,page,selected:sel,..Default::default()};
-        let raw=self.raw();
-        let word=self.words.get(&raw);
+        let raw_cow=unsafe{let p=sy_raw(self.id);if p.is_null(){std::borrow::Cow::Borrowed("")}else{CStr::from_ptr(p).to_string_lossy()}};
+        if raw_cow.is_empty() && self.exact!=0 && !self.exact_raw.is_empty() {
+            unsafe{sy_clear(self.exact);}
+            self.exact_raw.clear();
+        }
+        let word=self.words.get(raw_cow.as_ref()).cloned();
         if page==0 {self.override_word=word.is_some();}
         let start=(page*self.page_size).saturating_sub(usize::from(self.override_word));
         unsafe{sy_snapshot(self.id,start as i32,self.page_size as i32+1,std::ptr::from_mut(&mut f).cast(),receive)}
-        if page==0 && let Some(w)=word{if f.choices.first()==Some(w){self.override_word=false;}else{f.choices.insert(0,w.clone());}}
-        f.more=f.choices.len()>self.page_size;
+        if page==0 && let Some(w)=word{if f.choices.first()==Some(&w){self.override_word=false;}else{f.choices.insert(0,w);}}
+        f.more=f.more || f.choices.len()>self.page_size;
         f.choices.truncate(self.page_size);
-        self.promoted = if page==0 {self.exact_rank(&raw,&f)} else {0};
+        self.promoted = if page==0 && self.exact!=0 {
+            let raw_owned=raw_cow.into_owned();
+            self.exact_rank(&raw_owned,&f)
+        } else {0};
         if self.promoted>0 {f.choices[..=self.promoted].rotate_right(1);}
         f.selected=f.selected.min(f.choices.len().saturating_sub(1));
         f
@@ -118,7 +141,13 @@ impl Session{
         self.snapshot(0,0)
     }
     fn finish(&mut self,text:String)->Frame{
-        unsafe{sy_clear(self.id)};
+        unsafe{
+            sy_clear(self.id);
+            if self.exact!=0 && !self.exact_raw.is_empty() {
+                sy_clear(self.exact);
+                self.exact_raw.clear();
+            }
+        }
         Frame{eaten:true,english:self.english,commit:text,..Default::default()}
     }
     fn punct(&mut self,c:char)->String{
@@ -152,11 +181,11 @@ impl Session{
             Pick(k) if active=>self.choose(k),
             Char('1'..='9') if active=>{let Char(c)=key else{unreachable!()};self.choose(c as usize-49)}
             Next|Char('=') if active=>if self.frame.more{self.snapshot(p+1,0)}else{self.frame.clone()},
-            Prev|Char('-') if active=>self.snapshot(p.saturating_sub(1),0),
-            Up if active=>if s==0&&p>0{self.snapshot(p-1,self.page_size-1)}else{self.snapshot(p,s.saturating_sub(1))},
-            Down if active=>if s+1>=self.frame.choices.len()&&self.frame.more{self.snapshot(p+1,0)}else{self.snapshot(p,s+1)},
+            Prev|Char('-') if active=>if p>0{self.snapshot(p-1,0)}else{let mut f=self.frame.clone();f.selected=0;f.eaten=true;f},
+            Up if active=>if s==0&&p>0{self.snapshot(p-1,self.page_size-1)}else{let mut f=self.frame.clone();f.selected=s.saturating_sub(1).min(f.choices.len().saturating_sub(1));f.eaten=true;f},
+            Down if active=>if s+1>=self.frame.choices.len()&&self.frame.more{self.snapshot(p+1,0)}else{let mut f=self.frame.clone();f.selected=(s+1).min(f.choices.len().saturating_sub(1));f.eaten=true;f},
             Char(c) if c.is_ascii_alphabetic()||(active&&c=='\'')=>{
-                if self.raw().len()>=180 {self.frame.clone()}else{
+                if self.raw_len()>=180 {self.frame.clone()}else{
                     let eaten=unsafe{sy_key(self.id,c as i32)}!=0;
                     let mut f=self.snapshot(0,0);f.eaten=eaten||!f.commit.is_empty()||!f.preedit.is_empty();f
                 }
@@ -183,6 +212,81 @@ impl Session{
         let mut f=f;f.english=self.english;
         if matches!(key,Width|Punctuation)&&!self.english{f.eaten=true;}
         self.frame=f.clone();f
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn test_engine() -> Option<Engine> {
+        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../build/data");
+        if !root.join("build/suyan.prism.bin").is_file() {
+            return None;
+        }
+        let tmp = std::env::temp_dir().join(format!("suyan-engine-test-{}", std::process::id()));
+        let _ = fs::create_dir_all(&tmp);
+        unsafe {
+            std::env::set_var("SUYAN_DATA", &root);
+            std::env::set_var("SUYAN_HOME", &tmp);
+        }
+        Engine::open().ok()
+    }
+
+    #[test]
+    fn menu_reuse_navigation_and_fuzzy_exact_parity() {
+        let Some(mut engine) = test_engine() else { return; };
+        engine.settings.learning = false;
+        engine.settings.fuzzy = false;
+
+        // Verify page_size 5, 8, 9 (including page_size == Rime menu size 9)
+        for &ps in &[5usize, 8, 9] {
+            engine.settings.page = ps;
+            let mut s = engine.session(false).unwrap();
+            for c in "shi".chars() { s.input(Key::Char(c)); }
+            assert_eq!(s.frame.choices.len(), ps);
+            assert!(s.frame.more, "expected more=true for 'shi' at page_size={ps}");
+
+            // Same-page Down / Up / Prev must preserve choices & update selected cleanly
+            let choices0 = s.frame.choices.clone();
+            let f1 = s.input(Key::Down);
+            assert_eq!(f1.selected, 1);
+            assert_eq!(f1.choices, choices0);
+            assert_eq!(f1.page, 0);
+            assert!(f1.eaten);
+            let f0 = s.input(Key::Prev);
+            assert_eq!(f0.selected, 0);
+            assert_eq!(f0.choices, choices0);
+            let f_up = s.input(Key::Up);
+            assert_eq!(f_up.selected, 0);
+            assert_eq!(f_up.choices, choices0);
+
+            // Page turn forward and back
+            let p1 = s.input(Key::Next);
+            assert_eq!(p1.page, 1);
+            assert!(!p1.choices.is_empty());
+            let back = s.input(Key::Up);
+            assert_eq!(back.page, 0);
+            assert_eq!(back.selected, ps - 1);
+            assert_eq!(back.choices, choices0);
+            s.input(Key::Esc);
+        }
+
+        // Verify fuzzy incremental exact_rank matches typing, BackSpace, and reset
+        engine.settings.fuzzy = true;
+        engine.settings.fuzzy_retroflex = true;
+        engine.settings.fuzzy_nasals = true;
+        engine.settings.fuzzy_n_l = true;
+        engine.settings.page = 8;
+        let mut s = engine.session(false).unwrap();
+        for c in "zhongguo".chars() { s.input(Key::Char(c)); }
+        assert_eq!(s.frame.choices.first().map(String::as_str), Some("中国"));
+        s.input(Key::Back);
+        s.input(Key::Char('o'));
+        assert_eq!(s.frame.choices.first().map(String::as_str), Some("中国"));
+        let committed = s.input(Key::Space);
+        assert_eq!(committed.commit, "中国");
+        assert!(s.exact_raw.is_empty());
     }
 }
 

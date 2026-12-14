@@ -76,12 +76,25 @@ impl ITfEditSession_Impl for Edit_Impl{
                 _ => k,
             };
             let f=s.ask(Action::Input(k)).ok_or(Error::from(E_FAIL))?;
-            s.set_frame(f.clone());
-            if !f.eaten{return Ok(())}
-            if !f.commit.is_empty() || !f.preedit.is_empty() || s.composition.borrow().is_some(){
-                self.write(ec,&f)?;
+            let text_same={
+                let prev=s.current.borrow();
+                f.commit.is_empty()
+                    && !f.preedit.is_empty()
+                    && s.composition.borrow().is_some()
+                    && prev.preedit==f.preedit
+                    && prev.caret==f.caret
+            };
+            let eaten=f.eaten;
+            let empty_choices=f.choices.is_empty();
+            let needs_write=!text_same
+                && (!f.commit.is_empty() || !f.preedit.is_empty() || s.composition.borrow().is_some());
+            let write_buf=needs_write.then(||(!f.preedit.is_empty(),if !f.preedit.is_empty(){f.preedit.encode_utf16().collect::<Vec<u16>>()}else{f.commit.encode_utf16().collect::<Vec<u16>>()},f.caret));
+            s.set_frame(f);
+            if !eaten{return Ok(())}
+            if let Some((composing,text,caret))=write_buf{
+                self.write(ec,composing,&text,caret)?;
             }
-            if f.choices.is_empty(){s.end_ui();s.ask(Action::Hide);return Ok(())}
+            if empty_choices{s.end_ui();return Ok(())}
             ui::publish(s);
         }
         if s.visible.get() && let Some(comp)=s.composition.borrow().clone(){
@@ -107,17 +120,15 @@ impl ITfEditSession_Impl for Edit_Impl{
     }}
 }
 impl Edit_Impl {
-    unsafe fn write(&self,ec:u32,f:&Frame)->Result<()>{
+    unsafe fn write(&self,ec:u32,composing:bool,text:&[u16],caret_pos:i32)->Result<()>{
         let s=&self.state;
-        let composing=!f.preedit.is_empty();
-        let text:Vec<u16>=if composing{&f.preedit}else{&f.commit}.encode_utf16().collect();
         let old=s.composition.borrow().clone();
         let comp=if let Some(old)=old{old}else{
             let insert=self.ctx.cast::<ITfInsertAtSelection>()?;
             if !composing {
                 // RichEdit may keep the caret at the start of the returned range.
                 // Move it explicitly so adjacent punctuation keeps its input order.
-                let caret = insert.InsertTextAtSelection(ec, INSERT_TEXT_AT_SELECTION_FLAGS(0), &text)?;
+                let caret = insert.InsertTextAtSelection(ec, INSERT_TEXT_AT_SELECTION_FLAGS(0), text)?;
                 caret.Collapse(ec, TF_ANCHOR_END)?;
                 return self.set_caret(ec, caret);
             }
@@ -126,10 +137,10 @@ impl Edit_Impl {
             let comp=self.ctx.cast::<ITfContextComposition>()?.StartComposition(ec,&selection,&sink)?;
             s.composition.replace(Some(comp.clone()));comp
         };
-        let range=comp.GetRange()?;range.SetText(ec,0,&text)?;
+        let range=comp.GetRange()?;range.SetText(ec,0,text)?;
         let caret=comp.GetRange()?;
         if composing{
-            let mut moved=0;caret.ShiftStart(ec,f.caret,&mut moved,std::ptr::null())?;
+            let mut moved=0;caret.ShiftStart(ec,caret_pos,&mut moved,std::ptr::null())?;
             caret.Collapse(ec,TF_ANCHOR_START)?;
         }else{caret.Collapse(ec,TF_ANCHOR_END)?;}
         let result = self.set_caret(ec, caret);

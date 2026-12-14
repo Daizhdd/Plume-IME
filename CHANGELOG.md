@@ -1,5 +1,13 @@
 # 更新记录 · Changelog
 
+## 0.1.6
+
+- 根治长句与裸声母尖峰延迟：基于 `rime.pdb` 栈采样定位 `librime 1.18.0` 核心热点，提供两份可独立回退补丁（`Table::Query` 零分配原地回溯 DFS + 长输入 `Syllabifier` 逐顶点支配剪枝）与可复现构建脚本 `scripts/build-librime.ps1`；120 条整句引擎 P95 提速 **7～11×**、180 字母压测峰值耗时从 53～104 ms 降至 **~3 ms**（零超时）。Eliminated long-sentence and bare-initial latency spikes via two minimal, reversible `librime 1.18.0` patches (zero-alloc DFS `Table::Query` + per-vertex dominance pruning in `Syllabifier` for long inputs) and reproducible `scripts/build-librime.ps1`, reducing 180-char stress peaks from 53–104 ms to ~3 ms with zero timeouts.
+- 修复冷聚焦超时与状态一致性风险：`Action::Focus` 独立超时预算（500 ms / 600 ms），修复 TSF 超时 `reset()` 漏发 `Action::Blur` 导致的孤儿会话与候选窗残留；Broker 增加周期维护与空候选自动隐藏。Fixed cold-focus 80 ms timeout breaches, missing `Action::Blur` after IPC timeout resets, and idle-only broker maintenance.
+- 消除热路径冗余计算与重复渲染：第 0 页复用 `RimeContext.menu`、同页 `Up/Down/Prev` 零引擎查询、模糊音 `exact_rank` 增量同步、`peer::verify` 零堆分配 ASCII 路径校验、TSF 跳过无变化重绘与冗余 `Action::Hide`、GPUI 缓存候选宽度并消除双重刷新。Eliminated duplicate candidate iteration, same-page navigation snapshots, full-string fuzzy `exact_rank` re-parses, redundant TSF rewrites/`Hide` round-trips, and double GPUI refreshes.
+
+[性能优化方案与 0.1.6 验收报告 / Optimization & Verification](docs/performance-optimization-0.1.6.md)
+
 ## 0.1.5
 
 - 支持本机微软拼音自学习词表迁移和隔离验证。Added local import and isolated verification of Microsoft Pinyin personal entries.

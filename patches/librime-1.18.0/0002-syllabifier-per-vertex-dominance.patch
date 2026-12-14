@@ -1,0 +1,30 @@
+--- a/src/rime/algo/syllabifier.cc
++++ b/src/rime/algo/syllabifier.cc
+@@ -187,6 +187,18 @@
+         graph->edges[i].erase(j++);
+         continue;
+       }
++      // For long inputs (>8 chars), apply per-vertex dominance pruning so a
++      // single incomplete tail consonant does not unlock kAbbreviation across
++      // the entire already-covered normal-spelling prefix. Keep short inputs
++      // (<=8 chars, e.g. "gaq" -> 更安全) on original global last_type behavior.
++      SpellingType edge_limit =
++          (farthest > 8)
++              ? (std::max)(graph->vertices[j->first], kFuzzySpelling)
++              : last_type;
++      if (farthest > 8 && graph->vertices[i] > edge_limit) {
++        graph->edges[i].erase(j++);
++        continue;
++      }
+       // remove disqualified syllables (eg. matching abbreviated spellings)
+       // when there is a path of more favored type
+       SpellingType edge_type = kInvalidSpelling;
+@@ -195,7 +207,7 @@
+           ++k;
+           continue;  // Don't care correction edges
+         }
+-        if (k->second.type > last_type) {
++        if (k->second.type > edge_limit) {
+           j->second.erase(k++);
+         } else {
+           if (k->second.type < edge_type)

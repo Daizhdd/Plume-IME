@@ -12,8 +12,23 @@ fn name()->&'static HSTRING{
 }
 struct Owned(HANDLE);
 impl Drop for Owned{fn drop(&mut self){unsafe{let _=CloseHandle(self.0);}}}
+pub fn timeout_ms(action:&Action)->u32{
+    match action {
+        Action::Reload=>5000,
+        Action::Focus(_)=>500,
+        _=>80,
+    }
+}
+pub fn broker_timeout(action:&Action)->std::time::Duration{
+    std::time::Duration::from_millis(match action {
+        Action::Reload=>5000,
+        Action::Focus(_)=>600,
+        _=>100,
+    })
+}
 fn encode(v:&impl Serialize)->Option<Vec<u8>> {
-    let mut bytes=vec![1,0,0,0];
+    let mut bytes=Vec::with_capacity(128);
+    bytes.extend_from_slice(&[1,0,0,0]);
     serde_json::to_writer(&mut bytes,v).ok()?;
     let n=u16::try_from(bytes.len()).ok()?;
     bytes[2..4].copy_from_slice(&n.to_le_bytes());
@@ -42,7 +57,7 @@ pub fn call(req:&Request)->Option<Frame>{
             Some(reply.as_mut_ptr().cast()),LIMIT as u32,&mut n,Some(&mut ov));
         if let Err(e)=res {
             if e.code()!=ERROR_IO_PENDING.to_hresult(){return None;}
-            let limit=if matches!(req.action,Action::Reload){5000}else{80};
+            let limit=timeout_ms(&req.action);
             if GetOverlappedResultEx(pipe.0,&ov,&mut n,limit,false).is_err(){
                 if std::env::var_os("SUYAN_DIAG").is_some(){eprintln!("pipe timeout {limit}");} let _=CancelIoEx(pipe.0,Some(&ov));
                 let _=GetOverlappedResult(pipe.0,&ov,&mut n,true);
@@ -86,6 +101,13 @@ mod tests {
         assert_eq!(decode::<Frame>(&b).unwrap().commit,"你好");
         assert!(decode::<Frame>(&b[0..b.len()-1]).is_none());
         b[0]=2;assert!(decode::<Frame>(&b).is_none());
+    }
+    #[test] fn timeout_budgets_cover_focus_and_reload(){
+        assert_eq!(timeout_ms(&Action::Reload), 5000);
+        assert!(timeout_ms(&Action::Focus("app".into())) >= 500);
+        assert_eq!(timeout_ms(&Action::Input(Key::Char('a'))), 80);
+        assert!(broker_timeout(&Action::Focus("app".into())) >= std::time::Duration::from_millis(timeout_ms(&Action::Focus("app".into())) as u64));
+        assert!(broker_timeout(&Action::Reload) >= std::time::Duration::from_millis(timeout_ms(&Action::Reload) as u64));
     }
 }
 
