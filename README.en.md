@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="resources/icons/suyan.svg" width="84" alt="lyshen Pinyin logo">
+<img src="resources/icons/suyan.svg" width="64" alt="lyshen Pinyin logo">
 
 # lyshen Pinyin
 
@@ -16,7 +16,7 @@
 
 <br>
 
-<img src="docs/suyan.png" width="760" alt="lyshen Pinyin preview">
+<img src="docs/preview-ui.png" width="820" alt="lyshen Pinyin 0.1.6 UI preview (Practice, Candidate Popup, and Settings)">
 
 </div>
 

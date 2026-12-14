@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="resources/icons/suyan.svg" width="84" alt="lyshen拼音 图标">
+<img src="resources/icons/suyan.svg" width="64" alt="lyshen拼音 图标">
 
 # lyshen拼音
 
@@ -16,7 +16,7 @@
 
 <br>
 
-<img src="docs/suyan.png" width="760" alt="lyshen拼音 界面预览">
+<img src="docs/preview-ui.png" width="820" alt="lyshen拼音 0.1.6 界面预览（试打、候选浮窗与设置）">
 
 </div>
 
