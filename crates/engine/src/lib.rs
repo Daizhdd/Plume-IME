@@ -194,7 +194,7 @@ impl Session{
             Esc if active=>self.finish(String::new()),
             Enter if active=>self.finish(self.raw()),
             Space if active=>if self.frame.choices.is_empty(){self.finish(self.raw())}else{self.choose(s)},
-            Space if self.wide=>self.finish("　".into()),
+            Space=>self.finish(if self.wide{"　"}else{" "}.into()),
             Pick(k) if active=>self.choose(k),
             Char('1'..='9') if active=>{let Char(c)=key else{unreachable!()};self.choose(c as usize-49)}
             Next|Char('=') if active=>if self.frame.more{self.snapshot(p+1,0)}else{self.frame.clone()},
