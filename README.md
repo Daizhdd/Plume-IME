@@ -153,15 +153,11 @@ rustup target add i686-pc-windows-msvc
 
 ## 系统架构
 
-```mermaid
-flowchart LR
-    Host["宿主应用\n(VS Code / 终端 / 浏览器)"] --> TSF["Windows TSF\n(x64 & x86 DLL)"]
-    TSF -- "Named Pipe IPC\n(进程身份校验 + 分级超时)" --> Broker["Rust Broker\n(会话池 + 状态记忆)"]
-    Broker --> Engine["suyan-engine\n(RimeContext 复用 + 增量 exact + 导入词库)"]
-    Engine --> Rime["librime 1.18.0 (Patched)\n(零分配 DFS + 逐顶点支配剪枝)"]
-    Broker -- "有状态差量更新" --> GPUI["GPUI 候选浮窗 & 设置中心\n(宽度缓存 + 四分页 Fluent UI)"]
-    TSF -- "内联 Preedit & Commit" --> Host
-```
+<div align="center">
+
+<img src="docs/architecture.svg" width="880" alt="轻羽输入法 (Plume IME) 系统架构图：宿主应用与 Windows TSF、Named Pipe IPC、独立后台进程与本地离线数据层">
+
+</div>
 
 ### 代码导航
 

@@ -153,15 +153,11 @@ rustup target add i686-pc-windows-msvc
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    Host["Host App\n(VS Code / Terminal / Browser)"] --> TSF["Windows TSF\n(x64 & x86 DLL)"]
-    TSF -- "Named Pipe IPC\n(Process Verify + Tiered Timeouts)" --> Broker["Rust Broker\n(Session Pool + App Modes)"]
-    Broker --> Engine["suyan-engine\n(RimeContext Reuse + Incremental Exact + Imports)"]
-    Engine --> Rime["librime 1.18.0 (Patched)\n(Zero-Alloc DFS + Dominance Pruning)"]
-    Broker -- "Diffed UI State" --> GPUI["GPUI Popup & Settings Center\n(Cached Width + 4-Tab Fluent UI)"]
-    TSF -- "Inline Preedit & Commit" --> Host
-```
+<div align="center">
+
+<img src="docs/architecture-en.svg" width="880" alt="Plume IME system architecture diagram showing Host Process, Windows TSF, Named Pipe IPC, isolated Rust + GPUI service, patched librime 1.18.0, 4-tab Settings Center, and 100% local offline storage">
+
+</div>
 
 ### Source Map
 

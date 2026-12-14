@@ -1,0 +1,259 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 624" width="1120" height="624" role="img" aria-label="轻羽输入法 (Plume IME) 系统架构图">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F7FAFF"/>
+      <stop offset="55%" stop-color="#F1F6FD"/>
+      <stop offset="100%" stop-color="#EBF3FC"/>
+    </linearGradient>
+    <linearGradient id="plumeGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#69D5FF"/>
+      <stop offset="55%" stop-color="#32ABF8"/>
+      <stop offset="100%" stop-color="#2983EE"/>
+    </linearGradient>
+    <linearGradient id="serverZone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F0F7FF" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#E8F2FE" stop-opacity="0.72"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-6%" y="-8%" width="112%" height="122%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#1D70D8"/>
+    </marker>
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0F766E"/>
+    </marker>
+    <style>
+      .f { font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "Segoe UI", monospace; }
+      .title { font-size: 19px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-size: 12.5px; fill: #475569; }
+      .zone-label { font-size: 12px; font-weight: 700; fill: #334155; }
+      .zone-sub { font-size: 11px; fill: #64748B; }
+      .card-title { font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .card-sub { font-size: 11.5px; font-weight: 600; fill: #64748B; }
+      .item { font-size: 12px; fill: #334155; }
+      .pill-text { font-size: 11px; font-weight: 600; }
+      .edge-label { font-size: 11px; font-weight: 600; fill: #1E40AF; }
+      .edge-sub { font-size: 10.5px; fill: #475569; }
+    </style>
+  </defs>
+
+  <!-- Outer Rounded Canvas -->
+  <rect x="1" y="1" width="1118" height="622" rx="18" fill="url(#bgGrad)" stroke="#D6E4F5" stroke-width="1.5"/>
+
+  <!-- Subtle Decorative Glow -->
+  <circle cx="1050" cy="40" r="140" fill="#69D5FF" opacity="0.10"/>
+  <circle cx="70" cy="590" r="130" fill="#2983EE" opacity="0.06"/>
+
+  <!-- Header -->
+  <g transform="translate(28, 20)">
+    <!-- Mini Plume Icon -->
+    <rect x="0" y="2" width="36" height="36" rx="10" fill="url(#plumeGrad)"/>
+    <path d="M25.5 9.5 C21 10 15.5 14 13 19.5 C12 21.8 11.8 24 12.2 26 L9.8 28.5 C9.3 29 9.5 29.8 10.2 29.8 C10.6 29.8 11 29.6 11.3 29.3 L13.8 26.8 C15.8 27.1 18.2 26.5 20.5 24.5 C24.2 21.3 26.2 15.5 26.5 10.5 C26.5 9.8 26.1 9.4 25.5 9.5 Z" fill="#FFFFFF"/>
+    <path d="M13.5 25.5 L23 14.5" stroke="#2D96F2" stroke-width="1.6" stroke-linecap="round"/>
+
+    <text x="48" y="19" class="f title">轻羽输入法 · Plume IME 系统架构</text>
+    <text x="48" y="36" class="f subtitle">前后端进程隔离 · 亚毫秒级核心引擎 · GPUI 原生界面 · 100% 本机离线</text>
+
+    <!-- Right Badges -->
+    <g transform="translate(760, 6)">
+      <rect x="0" y="0" width="154" height="26" rx="13" fill="#E0F2FE" stroke="#BAE6FD" stroke-width="1"/>
+      <circle cx="14" cy="13" r="4" fill="#0284C7"/>
+      <text x="25" y="17" class="f pill-text" fill="#0369A1">进程隔离 &amp; 零丢键</text>
+
+      <rect x="164" y="0" width="140" height="26" rx="13" fill="#CCFBF1" stroke="#99F6E4" stroke-width="1"/>
+      <circle cx="178" cy="13" r="4" fill="#0F766E"/>
+      <text x="189" y="17" class="f pill-text" fill="#115E59">100% 离线无联网</text>
+    </g>
+  </g>
+
+  <!-- ==================== ZONE 1: HOST PROCESS (LEFT) ==================== -->
+  <rect x="28" y="76" width="286" height="370" rx="14" fill="#FFFFFF" fill-opacity="0.58" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <rect x="44" y="88" width="170" height="22" rx="6" fill="#F1F5F9"/>
+  <text x="54" y="103" class="f zone-label">宿主应用进程 · Host Process</text>
+
+  <!-- Card: Host Apps -->
+  <g filter="url(#cardShadow)">
+    <rect x="44" y="122" width="254" height="122" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+    <rect x="44" y="122" width="254" height="4" rx="2" fill="#64748B"/>
+    <text x="60" y="149" class="f card-title">宿主应用</text>
+    <text x="130" y="149" class="f card-sub">IDE · 终端 · 浏览器 · 聊天</text>
+    <text x="60" y="174" class="f item">• 接收物理键盘敲击与文本焦点</text>
+    <text x="60" y="194" class="f item">• 原位渲染内联未上屏拼音 (Preedit)</text>
+    <text x="60" y="214" class="f item">• 接收最终纯文本提交 (Commit)</text>
+    <rect x="60" y="222" width="76" height="15" rx="4" fill="#F1F5F9"/>
+    <text x="98" y="233" text-anchor="middle" class="f" font-size="9.5" fill="#475569">VS Code / IDEA</text>
+    <rect x="142" y="222" width="68" height="15" rx="4" fill="#F1F5F9"/>
+    <text x="176" y="233" text-anchor="middle" class="f" font-size="9.5" fill="#475569">Windows 终端</text>
+    <rect x="216" y="222" width="68" height="15" rx="4" fill="#F1F5F9"/>
+    <text x="250" y="233" text-anchor="middle" class="f" font-size="9.5" fill="#475569">Chrome / 微信</text>
+  </g>
+
+  <!-- Bidirectional Arrows: Host <-> TSF -->
+  <line x1="114" y1="244" x2="114" y2="288" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowSlate)"/>
+  <text x="55" y="271" class="f edge-sub">按键 / 焦点</text>
+  <line x1="226" y1="291" x2="226" y2="247" stroke="#1D70D8" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+  <text x="234" y="271" class="f edge-label">内联上屏</text>
+
+  <!-- Card: Windows TSF -->
+  <g filter="url(#cardShadow)">
+    <rect x="44" y="292" width="254" height="138" rx="12" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.3"/>
+    <rect x="44" y="292" width="254" height="4" rx="2" fill="#0078D4"/>
+    <text x="60" y="319" class="f card-title">Windows TSF 组件</text>
+    <rect x="204" y="305" width="80" height="20" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+    <text x="244" y="319" text-anchor="middle" class="mono pill-text" fill="#1D4ED8">x64 &amp; x86</text>
+    <text x="60" y="344" class="f item">• 轻量按键拦截与系统编辑会话</text>
+    <text x="60" y="365" class="f item">• 光标锚点计算与语言栏模式图标</text>
+    <text x="60" y="386" class="f item">• 跳过无变化重绘与冗余 Hide IPC</text>
+    <text x="60" y="407" class="f item">• 超时重置必发 Blur · 版本热升级</text>
+  </g>
+
+  <!-- ==================== IPC BRIDGE (CENTER) ==================== -->
+  <g>
+    <line x1="298" y1="326" x2="454" y2="326" stroke="#1D70D8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+    <rect x="327" y="340" width="106" height="24" rx="12" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1"/>
+    <text x="380" y="356" text-anchor="middle" class="mono pill-text" fill="#1E40AF">Named Pipe</text>
+
+    <line x1="457" y1="378" x2="301" y2="378" stroke="#1D70D8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+    <text x="380" y="400" text-anchor="middle" class="f edge-sub">零分配进程校验</text>
+    <text x="380" y="416" text-anchor="middle" class="mono edge-sub">80ms / 500ms</text>
+  </g>
+
+  <!-- ==================== ZONE 2: ISOLATED SERVER PROCESS (RIGHT) ==================== -->
+  <rect x="444" y="76" width="648" height="370" rx="14" fill="url(#serverZone)" stroke="#93C5FD" stroke-width="1.5"/>
+  <rect x="460" y="88" width="290" height="22" rx="6" fill="#DBEAFE"/>
+  <text x="470" y="103" class="f zone-label" fill="#1E3A8A">独立后台服务进程 · suyan-server.exe (Rust + GPUI)</text>
+
+  <!-- Card: GPUI Candidate Popup (Top-Left of Server) -->
+  <g filter="url(#cardShadow)">
+    <rect x="460" y="122" width="292" height="114" rx="12" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.3"/>
+    <rect x="460" y="122" width="292" height="4" rx="2" fill="#1479ED"/>
+    <text x="476" y="148" class="f card-title">GPUI 候选浮窗</text>
+    <rect x="640" y="134" width="98" height="20" rx="10" fill="#E0F2FE"/>
+    <text x="689" y="148" text-anchor="middle" class="f pill-text" fill="#0369A1">原生高 DPI 渲染</text>
+    <text x="476" y="173" class="f item">• 缓存候选文本宽度，同页移动零重测</text>
+    <text x="476" y="193" class="f item">• 窗口几何未变跳过 SetWindowPos</text>
+    <text x="476" y="213" class="f item">• 消除双重刷新 · 深浅色主题自适应</text>
+  </g>
+
+  <!-- Card: librime 1.18.0 Patched (Top-Right of Server) -->
+  <g filter="url(#cardShadow)">
+    <rect x="784" y="122" width="292" height="114" rx="12" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.3"/>
+    <rect x="784" y="122" width="292" height="4" rx="2" fill="#16A34A"/>
+    <text x="800" y="148" class="f card-title">librime 1.18.0</text>
+    <rect x="932" y="134" width="130" height="20" rx="10" fill="#DCFCE7"/>
+    <text x="997" y="148" text-anchor="middle" class="f pill-text" fill="#15803D">两份可回退核心补丁</text>
+    <text x="800" y="173" class="f item">• Patch A：Table::Query 零分配 DFS</text>
+    <text x="800" y="193" class="f item">• Patch B：长输入逐顶点支配剪枝</text>
+    <text x="800" y="213" class="f item">• 整句 P95 0.495 ms · 180 键 0 超时</text>
+  </g>
+
+  <!-- Card: Rust Broker (Bottom-Left of Server) -->
+  <g filter="url(#cardShadow)">
+    <rect x="460" y="298" width="292" height="132" rx="12" fill="#FFFFFF" stroke="#FED7AA" stroke-width="1.3"/>
+    <rect x="460" y="298" width="292" height="4" rx="2" fill="#EA580C"/>
+    <text x="476" y="324" class="f card-title">Rust Broker 调度层</text>
+    <rect x="652" y="310" width="86" height="20" rx="10" fill="#FFEDD5"/>
+    <text x="695" y="324" text-anchor="middle" class="f pill-text" fill="#C2410C">状态与会话池</text>
+    <text x="476" y="348" class="f item">• 预热会话池与每 30 秒周期资源回收</text>
+    <text x="476" y="368" class="f item">• 按应用记忆中英文状态 (modes.json)</text>
+    <text x="476" y="388" class="f item">• 匹配分级超时预算 (Focus / Reload)</text>
+    <text x="476" y="408" class="f item">• 空候选直接下发 Hide，减少往返</text>
+  </g>
+
+  <!-- Card: suyan-engine (Bottom-Right of Server) -->
+  <g filter="url(#cardShadow)">
+    <rect x="784" y="298" width="292" height="132" rx="12" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.3"/>
+    <rect x="784" y="298" width="292" height="4" rx="2" fill="#4F46E5"/>
+    <text x="800" y="324" class="f card-title">suyan-engine 适配层</text>
+    <rect x="974" y="310" width="88" height="20" rx="10" fill="#EEF2FF"/>
+    <text x="1018" y="324" text-anchor="middle" class="f pill-text" fill="#4338CA">Rust + C FFI</text>
+    <text x="800" y="348" class="f item">• 第 0 页直接复用 RimeContext.menu</text>
+    <text x="800" y="368" class="f item">• 同页 ↑ / ↓ 零引擎查询、零重排</text>
+    <text x="800" y="388" class="f item">• 模糊音 exact_rank 增量按键同步</text>
+    <text x="800" y="408" class="f item">• 融合自定义短语与多来源导入词库</text>
+  </g>
+
+  <!-- Internal Server Arrows -->
+  <!-- Broker -> GPUI Popup (Up) -->
+  <line x1="606" y1="298" x2="606" y2="241" stroke="#1D70D8" stroke-width="1.9" marker-end="url(#arrowBlue)"/>
+  <rect x="556" y="259" width="100" height="19" rx="9.5" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1"/>
+  <text x="606" y="272" text-anchor="middle" class="f edge-label">差分显示更新</text>
+
+  <!-- Broker <-> suyan-engine (Horizontal) -->
+  <line x1="752" y1="356" x2="780" y2="356" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowSlate)"/>
+  <line x1="784" y1="374" x2="756" y2="374" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowSlate)"/>
+
+  <!-- suyan-engine <-> librime (Vertical) -->
+  <line x1="904" y1="298" x2="904" y2="241" stroke="#16A34A" stroke-width="1.8" marker-end="url(#arrowTeal)"/>
+  <line x1="956" y1="236" x2="956" y2="293" stroke="#16A34A" stroke-width="1.8" marker-end="url(#arrowTeal)"/>
+  <rect x="854" y="259" width="152" height="19" rx="9.5" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1"/>
+  <text x="930" y="272" text-anchor="middle" class="f" font-size="10.5" font-weight="600" fill="#15803D">ProcessKey / Context</text>
+
+  <!-- ==================== ZONE 3: SETTINGS & LOCAL STORAGE (BOTTOM) ==================== -->
+  <!-- Card: Settings Center -->
+  <g filter="url(#cardShadow)">
+    <rect x="28" y="486" width="400" height="114" rx="12" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.3"/>
+    <rect x="28" y="486" width="400" height="4" rx="2" fill="#2563EB"/>
+    <text x="44" y="514" class="f card-title">GPUI 四分页设置中心</text>
+    <text x="206" y="514" class="mono card-sub">plume-settings.exe</text>
+
+    <!-- 4 Mini Tab Pills -->
+    <rect x="44" y="528" width="72" height="24" rx="6" fill="#1479ED"/>
+    <text x="80" y="544" text-anchor="middle" class="f pill-text" fill="#FFFFFF">输入设置</text>
+    <rect x="124" y="528" width="64" height="24" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+    <text x="156" y="544" text-anchor="middle" class="f pill-text" fill="#1D4ED8">模糊音</text>
+    <rect x="196" y="528" width="76" height="24" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+    <text x="234" y="544" text-anchor="middle" class="f pill-text" fill="#1D4ED8">候选外观</text>
+    <rect x="280" y="528" width="76" height="24" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+    <text x="318" y="544" text-anchor="middle" class="f pill-text" fill="#1D4ED8">词库管理</text>
+
+    <text x="44" y="576" class="f item">实时候选预览 · 模糊音总开关 · 短语编辑器 · 拖拽导入 TXT/TSV</text>
+  </g>
+
+  <!-- Arrow: Settings -> Local Data -->
+  <line x1="428" y1="544" x2="486" y2="544" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arrowTeal)"/>
+  <text x="458" y="536" text-anchor="middle" class="f edge-sub">保存</text>
+  <text x="458" y="560" text-anchor="middle" class="f edge-sub">导出</text>
+
+  <!-- Arrow: Settings -> Broker (Reload IPC) -->
+  <path d="M 380 486 L 380 462 L 548 462 L 548 434" fill="none" stroke="#1D70D8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowBlue)"/>
+  <rect x="412" y="452" width="110" height="19" rx="9" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="467" y="465" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#1D4ED8">Action::Reload</text>
+
+  <!-- Card: 100% Local Data Directory -->
+  <g filter="url(#cardShadow)">
+    <rect x="490" y="486" width="602" height="114" rx="12" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.3"/>
+    <rect x="490" y="486" width="602" height="4" rx="2" fill="#0F766E"/>
+    <text x="506" y="514" class="f card-title">100% 本机离线数据与词库</text>
+    <text x="708" y="514" class="mono card-sub">%LOCALAPPDATA%\SuyanIME</text>
+
+    <!-- 4 Storage Blocks -->
+    <rect x="506" y="528" width="132" height="56" rx="8" fill="#F0FDFA" stroke="#CCFBF1" stroke-width="1"/>
+    <text x="518" y="548" class="mono" font-size="11.5" font-weight="700" fill="#0F766E">settings.toml</text>
+    <text x="518" y="568" class="f" font-size="11" fill="#475569">外观、模糊音、偏好</text>
+
+    <rect x="650" y="528" width="128" height="56" rx="8" fill="#F0FDFA" stroke="#CCFBF1" stroke-width="1"/>
+    <text x="662" y="548" class="mono" font-size="11.5" font-weight="700" fill="#0F766E">phrases.tsv</text>
+    <text x="662" y="568" class="f" font-size="11" fill="#475569">自定义置顶短语</text>
+
+    <rect x="790" y="528" width="136" height="56" rx="8" fill="#F0FDFA" stroke="#CCFBF1" stroke-width="1"/>
+    <text x="802" y="548" class="mono" font-size="11.5" font-weight="700" fill="#0F766E">imports/*.json</text>
+    <text x="802" y="568" class="f" font-size="11" fill="#475569">多来源导入词库</text>
+
+    <rect x="938" y="528" width="138" height="56" rx="8" fill="#F0FDFA" stroke="#CCFBF1" stroke-width="1"/>
+    <text x="950" y="548" class="mono" font-size="11.5" font-weight="700" fill="#0F766E">rime/ &amp; 词库</text>
+    <text x="950" y="568" class="f" font-size="11" fill="#475569">雾凇 / 开发 / 学习库</text>
+  </g>
+
+  <!-- Arrow: Local Data -> suyan-engine -->
+  <line x1="930" y1="486" x2="930" y2="434" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arrowTeal)"/>
+  <rect x="858" y="452" width="144" height="19" rx="9" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1"/>
+  <text x="930" y="465" text-anchor="middle" class="f" font-size="10.5" font-weight="600" fill="#0F766E">本地加载词库与学习记录</text>
+</svg>

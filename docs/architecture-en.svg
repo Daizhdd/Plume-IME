@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 624" width="1120" height="624" role="img" aria-label="Plume IME System Architecture Diagram">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F7FAFF"/>
+      <stop offset="55%" stop-color="#F1F6FD"/>
+      <stop offset="100%" stop-color="#EBF3FC"/>
+    </linearGradient>
+    <linearGradient id="plumeGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#69D5FF"/>
+      <stop offset="55%" stop-color="#32ABF8"/>
+      <stop offset="100%" stop-color="#2983EE"/>
+    </linearGradient>
+    <linearGradient id="serverZone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F0F7FF" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#E8F2FE" stop-opacity="0.72"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-6%" y="-8%" width="112%" height="122%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#1D70D8"/>
+    </marker>
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0F766E"/>
+    </marker>
+    <style>
+      .f { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+      .mono { font-family: "Cascadia Code", "Consolas", "Segoe UI", monospace; }
+      .title { font-size: 19px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-size: 12.5px; fill: #475569; }
+      .zone-label { font-size: 12px; font-weight: 700; fill: #334155; }
+      .card-title { font-size: 15px; font-weight: 700; fill: #0F172A; }
+      .card-sub { font-size: 11.5px; font-weight: 600; fill: #64748B; }
+      .item { font-size: 12px; fill: #334155; }
+      .pill-text { font-size: 11px; font-weight: 600; }
+      .edge-label { font-size: 11px; font-weight: 600; fill: #1E40AF; }
+      .edge-sub { font-size: 10.5px; fill: #475569; }
+    </style>
+  </defs>
+
+  <!-- Outer Rounded Canvas -->
+  <rect x="1" y="1" width="1118" height="622" rx="18" fill="url(#bgGrad)" stroke="#D6E4F5" stroke-width="1.5"/>
+
+  <!-- Subtle Decorative Glow -->
+  <circle cx="1050" cy="40" r="140" fill="#69D5FF" opacity="0.10"/>
+  <circle cx="70" cy="590" r="130" fill="#2983EE" opacity="0.06"/>
+
+  <!-- Header -->
+  <g transform="translate(28, 20)">
+    <rect x="0" y="2" width="36" height="36" rx="10" fill="url(#plumeGrad)"/>
+    <path d="M25.5 9.5 C21 10 15.5 14 13 19.5 C12 21.8 11.8 24 12.2 26 L9.8 28.5 C9.3 29 9.5 29.8 10.2 29.8 C10.6 29.8 11 29.6 11.3 29.3 L13.8 26.8 C15.8 27.1 18.2 26.5 20.5 24.5 C24.2 21.3 26.2 15.5 26.5 10.5 C26.5 9.8 26.1 9.4 25.5 9.5 Z" fill="#FFFFFF"/>
+    <path d="M13.5 25.5 L23 14.5" stroke="#2D96F2" stroke-width="1.6" stroke-linecap="round"/>
+
+    <text x="48" y="19" class="f title">Plume IME · System Architecture</text>
+    <text x="48" y="36" class="f subtitle">Out-of-process isolation · Sub-millisecond engine · Native GPUI · 100% local offline</text>
+
+    <g transform="translate(748, 6)">
+      <rect x="0" y="0" width="166" height="26" rx="13" fill="#E0F2FE" stroke="#BAE6FD" stroke-width="1"/>
+      <circle cx="14" cy="13" r="4" fill="#0284C7"/>
+      <text x="25" y="17" class="f pill-text" fill="#0369A1">Out-of-Process Isolation</text>
+
+      <rect x="176" y="0" width="140" height="26" rx="13" fill="#CCFBF1" stroke="#99F6E4" stroke-width="1"/>
+      <circle cx="190" cy="13" r="4" fill="#0F766E"/>
+      <text x="201" y="17" class="f pill-text" fill="#115E59">100% Local Offline</text>
+    </g>
+  </g>
+
+  <!-- ==================== ZONE 1: HOST PROCESS (LEFT) ==================== -->
+  <rect x="28" y="76" width="286" height="370" rx="14" fill="#FFFFFF" fill-opacity="0.58" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <rect x="44" y="88" width="150" height="22" rx="6" fill="#F1F5F9"/>
+  <text x="54" y="103" class="f zone-label">Host Application Process</text>
+
+  <!-- Card: Host Apps -->
+  <g filter="url(#cardShadow)">
+    <rect x="44" y="122" width="254" height="122" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+    <rect x="44" y="122" width="254" height="4" rx="2" fill="#64748B"/>
+    <text x="60" y="149" class="f card-title">Host Apps</text>
+    <text x="142" y="149" class="f card-sub">IDE · Terminal · Browser</text>
+    <text x="60" y="174" class="f item">• Captures keystrokes &amp; text focus</text>
+    <text x="60" y="194" class="f item">• Renders inline Pinyin composition</text>
+    <text x="60" y="214" class="f item">• Receives plain-text commits</text>
+    <rect x="60" y="222" width="76" height="15" rx="4" fill="#F1F5F9"/>
+    <text x="98" y="233" text-anchor="middle" class="f" font-size="9.5" fill="#475569">VS Code / IDEA</text>
+    <rect x="142" y="222" width="64" height="15" rx="4" fill="#F1F5F9"/>
+    <text x="174" y="233" text-anchor="middle" class="f" font-size="9.5" fill="#475569">WT / Shell</text>
+    <rect x="212" y="222" width="72" height="15" rx="4" fill="#F1F5F9"/>
+    <text x="248" y="233" text-anchor="middle" class="f" font-size="9.5" fill="#475569">Chrome / Chat</text>
+  </g>
+
+  <!-- Bidirectional Arrows: Host <-> TSF -->
+  <line x1="114" y1="244" x2="114" y2="288" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowSlate)"/>
+  <text x="48" y="271" class="f edge-sub">Keys / Focus</text>
+  <line x1="216" y1="291" x2="216" y2="247" stroke="#1D70D8" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+  <text x="224" y="271" class="f edge-label">Inline Commit</text>
+
+  <!-- Card: Windows TSF -->
+  <g filter="url(#cardShadow)">
+    <rect x="44" y="292" width="254" height="138" rx="12" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.3"/>
+    <rect x="44" y="292" width="254" height="4" rx="2" fill="#0078D4"/>
+    <text x="60" y="319" class="f card-title">Windows TSF TIP</text>
+    <rect x="204" y="305" width="80" height="20" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+    <text x="244" y="319" text-anchor="middle" class="mono pill-text" fill="#1D4ED8">x64 &amp; x86</text>
+    <text x="60" y="344" class="f item">• Thin key handling &amp; edit sessions</text>
+    <text x="60" y="365" class="f item">• Caret anchoring &amp; language bar icon</text>
+    <text x="60" y="386" class="f item">• Skips unchanged writes &amp; extra Hide</text>
+    <text x="60" y="407" class="f item">• Blur cleanup · side-by-side DLLs</text>
+  </g>
+
+  <!-- ==================== IPC BRIDGE (CENTER) ==================== -->
+  <g>
+    <line x1="298" y1="326" x2="454" y2="326" stroke="#1D70D8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+    <rect x="327" y="340" width="106" height="24" rx="12" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1"/>
+    <text x="380" y="356" text-anchor="middle" class="mono pill-text" fill="#1E40AF">Named Pipe</text>
+
+    <line x1="457" y1="378" x2="301" y2="378" stroke="#1D70D8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+
+    <text x="380" y="400" text-anchor="middle" class="f edge-sub">Zero-Alloc Peer Verify</text>
+    <text x="380" y="416" text-anchor="middle" class="mono edge-sub">80ms / 500ms</text>
+  </g>
+
+  <!-- ==================== ZONE 2: ISOLATED SERVER PROCESS (RIGHT) ==================== -->
+  <rect x="444" y="76" width="648" height="370" rx="14" fill="url(#serverZone)" stroke="#93C5FD" stroke-width="1.5"/>
+  <rect x="460" y="88" width="320" height="22" rx="6" fill="#DBEAFE"/>
+  <text x="470" y="103" class="f zone-label" fill="#1E3A8A">Isolated Background Service · suyan-server.exe (Rust + GPUI)</text>
+
+  <!-- Card: GPUI Candidate Popup -->
+  <g filter="url(#cardShadow)">
+    <rect x="460" y="122" width="292" height="114" rx="12" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.3"/>
+    <rect x="460" y="122" width="292" height="4" rx="2" fill="#1479ED"/>
+    <text x="476" y="148" class="f card-title">GPUI Candidate Popup</text>
+    <rect x="652" y="134" width="86" height="20" rx="10" fill="#E0F2FE"/>
+    <text x="695" y="148" text-anchor="middle" class="f pill-text" fill="#0369A1">Native HiDPI</text>
+    <text x="476" y="173" class="f item">• Cached candidate text width layout</text>
+    <text x="476" y="193" class="f item">• Skips SetWindowPos when unchanged</text>
+    <text x="476" y="213" class="f item">• Single-pass refresh · Light &amp; Dark</text>
+  </g>
+
+  <!-- Card: librime 1.18.0 Patched -->
+  <g filter="url(#cardShadow)">
+    <rect x="784" y="122" width="292" height="114" rx="12" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1.3"/>
+    <rect x="784" y="122" width="292" height="4" rx="2" fill="#16A34A"/>
+    <text x="800" y="148" class="f card-title">librime 1.18.0</text>
+    <rect x="932" y="134" width="130" height="20" rx="10" fill="#DCFCE7"/>
+    <text x="997" y="148" text-anchor="middle" class="f pill-text" fill="#15803D">2 Reversible Patches</text>
+    <text x="800" y="173" class="f item">• Patch A: Zero-alloc DFS Table::Query</text>
+    <text x="800" y="193" class="f item">• Patch B: Per-vertex dominance (&gt;8)</text>
+    <text x="800" y="213" class="f item">• P95 0.495 ms · 0 timeouts at 180 chars</text>
+  </g>
+
+  <!-- Card: Rust Broker -->
+  <g filter="url(#cardShadow)">
+    <rect x="460" y="298" width="292" height="132" rx="12" fill="#FFFFFF" stroke="#FED7AA" stroke-width="1.3"/>
+    <rect x="460" y="298" width="292" height="4" rx="2" fill="#EA580C"/>
+    <text x="476" y="324" class="f card-title">Rust Broker</text>
+    <rect x="634" y="310" width="104" height="20" rx="10" fill="#FFEDD5"/>
+    <text x="686" y="324" text-anchor="middle" class="f pill-text" fill="#C2410C">Pool &amp; App State</text>
+    <text x="476" y="348" class="f item">• Warm session pool &amp; 30s reclamation</text>
+    <text x="476" y="368" class="f item">• Per-app mode memory (modes.json)</text>
+    <text x="476" y="388" class="f item">• Tiered budgets (Focus / Reload)</text>
+    <text x="476" y="408" class="f item">• Auto-Hide popup on empty choices</text>
+  </g>
+
+  <!-- Card: suyan-engine -->
+  <g filter="url(#cardShadow)">
+    <rect x="784" y="298" width="292" height="132" rx="12" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.3"/>
+    <rect x="784" y="298" width="292" height="4" rx="2" fill="#4F46E5"/>
+    <text x="800" y="324" class="f card-title">suyan-engine</text>
+    <rect x="974" y="310" width="88" height="20" rx="10" fill="#EEF2FF"/>
+    <text x="1018" y="324" text-anchor="middle" class="f pill-text" fill="#4338CA">Rust + C FFI</text>
+    <text x="800" y="348" class="f item">• Page-0 RimeContext.menu reuse</text>
+    <text x="800" y="368" class="f item">• Zero-query same-page Up / Down</text>
+    <text x="800" y="388" class="f item">• Incremental fuzzy exact_rank sync</text>
+    <text x="800" y="408" class="f item">• Merges custom phrases &amp; imports</text>
+  </g>
+
+  <!-- Internal Server Arrows -->
+  <line x1="606" y1="298" x2="606" y2="241" stroke="#1D70D8" stroke-width="1.9" marker-end="url(#arrowBlue)"/>
+  <rect x="550" y="259" width="112" height="19" rx="9.5" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1"/>
+  <text x="606" y="272" text-anchor="middle" class="f edge-label">Diffed UI State</text>
+
+  <line x1="752" y1="356" x2="780" y2="356" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowSlate)"/>
+  <line x1="784" y1="374" x2="756" y2="374" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowSlate)"/>
+
+  <line x1="904" y1="298" x2="904" y2="241" stroke="#16A34A" stroke-width="1.8" marker-end="url(#arrowTeal)"/>
+  <line x1="956" y1="236" x2="956" y2="293" stroke="#16A34A" stroke-width="1.8" marker-end="url(#arrowTeal)"/>
+  <rect x="854" y="259" width="152" height="19" rx="9.5" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="1"/>
+  <text x="930" y="272" text-anchor="middle" class="f" font-size="10.5" font-weight="600" fill="#15803D">ProcessKey / Context</text>
+
+  <!-- ==================== ZONE 3: SETTINGS & LOCAL STORAGE (BOTTOM) ==================== -->
+  <g filter="url(#cardShadow)">
+    <rect x="28" y="486" width="400" height="114" rx="12" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.3"/>
+    <rect x="28" y="486" width="400" height="4" rx="2" fill="#2563EB"/>
+    <text x="44" y="514" class="f card-title">4-Tab GPUI Settings Center</text>
+    <text x="252" y="514" class="mono card-sub">plume-settings.exe</text>
+
+    <rect x="44" y="528" width="62" height="24" rx="6" fill="#1479ED"/>
+    <text x="75" y="544" text-anchor="middle" class="f pill-text" fill="#FFFFFF">Input</text>
+    <rect x="114" y="528" width="66" height="24" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+    <text x="147" y="544" text-anchor="middle" class="f pill-text" fill="#1D4ED8">Fuzzy</text>
+    <rect x="188" y="528" width="96" height="24" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+    <text x="236" y="544" text-anchor="middle" class="f pill-text" fill="#1D4ED8">Appearance</text>
+    <rect x="292" y="528" width="96" height="24" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+    <text x="340" y="544" text-anchor="middle" class="f pill-text" fill="#1D4ED8">Dictionaries</text>
+
+    <text x="44" y="576" class="f item">Live preview · Fuzzy toggle · Phrase editor · Drag-and-drop TXT/TSV</text>
+  </g>
+
+  <line x1="428" y1="544" x2="486" y2="544" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arrowTeal)"/>
+  <text x="458" y="536" text-anchor="middle" class="f edge-sub">Save</text>
+  <text x="458" y="560" text-anchor="middle" class="f edge-sub">Export</text>
+
+  <path d="M 380 486 L 380 462 L 548 462 L 548 434" fill="none" stroke="#1D70D8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowBlue)"/>
+  <rect x="412" y="452" width="110" height="19" rx="9" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="467" y="465" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#1D4ED8">Action::Reload</text>
+
+  <!-- Card: 100% Local Data Directory -->
+  <g filter="url(#cardShadow)">
+    <rect x="490" y="486" width="602" height="114" rx="12" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.3"/>
+    <rect x="490" y="486" width="602" height="4" rx="2" fill="#0F766E"/>
+    <text x="506" y="514" class="f card-title">100% Local Data &amp; Dictionaries</text>
+    <text x="744" y="514" class="mono card-sub">%LOCALAPPDATA%\SuyanIME</text>
+
+    <rect x="506" y="528" width="132" height="56" rx="8" fill="#F0FDFA" stroke="#CCFBF1" stroke-width="1"/>
+    <text x="518" y="548" class="mono" font-size="11.5" font-weight="700" fill="#0F766E">settings.toml</text>
+    <text x="518" y="568" class="f" font-size="11" fill="#475569">Theme, fuzzy, page</text>
+
+    <rect x="650" y="528" width="128" height="56" rx="8" fill="#F0FDFA" stroke="#CCFBF1" stroke-width="1"/>
+    <text x="662" y="548" class="mono" font-size="11.5" font-weight="700" fill="#0F766E">phrases.tsv</text>
+    <text x="662" y="568" class="f" font-size="11" fill="#475569">Custom phrases</text>
+
+    <rect x="790" y="528" width="136" height="56" rx="8" fill="#F0FDFA" stroke="#CCFBF1" stroke-width="1"/>
+    <text x="802" y="548" class="mono" font-size="11.5" font-weight="700" fill="#0F766E">imports/*.json</text>
+    <text x="802" y="568" class="f" font-size="11" fill="#475569">Imported sources</text>
+
+    <rect x="938" y="528" width="138" height="56" rx="8" fill="#F0FDFA" stroke="#CCFBF1" stroke-width="1"/>
+    <text x="950" y="548" class="mono" font-size="11.5" font-weight="700" fill="#0F766E">rime/ &amp; Dicts</text>
+    <text x="950" y="568" class="f" font-size="11" fill="#475569">Ice / Dev / UserDB</text>
+  </g>
+
+  <line x1="930" y1="486" x2="930" y2="434" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arrowTeal)"/>
+  <rect x="850" y="452" width="160" height="19" rx="9" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1"/>
+  <text x="930" y="465" text-anchor="middle" class="f" font-size="10.5" font-weight="600" fill="#0F766E">Loads Dicts &amp; UserDB</text>
+</svg>
