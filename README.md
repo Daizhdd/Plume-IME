@@ -6,7 +6,7 @@
 
 **轻如羽，快如风 —— 面向 Windows 开发者的极速、克制、100% 本地离线简体中文输入法**
 
-[![Version](https://img.shields.io/badge/version-v0.1.6-0067C0?style=flat-square)](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.6)
+[![Version](https://img.shields.io/badge/version-v0.1.7-0067C0?style=flat-square)](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.7)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64%20%26%20x86)-0078D6?style=flat-square)](CONTRIBUTING.md)
 [![Stack](https://img.shields.io/badge/built%20with-Rust%20%2B%20GPUI%20%2B%20TSF-EA580C?style=flat-square)](Cargo.toml)
 [![Engine](https://img.shields.io/badge/engine-librime%201.18.0%20(Patched)-16A34A?style=flat-square)](patches/librime-1.18.0)
@@ -105,7 +105,7 @@
 
 ### 方式一：直接安装（推荐）
 
-前往 [GitHub Releases](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.6) 下载最新的 `Plume-IME-Setup.exe` 并以管理员权限运行安装。
+前往 [GitHub Releases](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.7) 下载最新的 `Plume-IME-Setup.exe` 并以管理员权限运行安装。
 
 - **保留系统微软拼音，无需重启**：安装后按 **`Win + 空格`** 切换到 **轻羽输入法**，在记事本输入 `nihao` 按空格上屏“你好”即可开始使用。
 - **无损原地升级**：已安装旧版 **lyshen拼音** 的用户可直接覆盖安装，完整保留原有设置、自定义短语与个人词库。

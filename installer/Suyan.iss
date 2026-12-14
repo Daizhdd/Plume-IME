@@ -1,5 +1,5 @@
 #define AppName "轻羽输入法"
-#define Version "0.1.6"
+#define Version "0.1.7"
 ; Applications retain a loaded TIP until exit. Bind new sessions to the
 ; updated files without interrupting old sessions or waiting for a reboot.
 #define Tip64 "plume_tsf-" + Version + ".dll"
