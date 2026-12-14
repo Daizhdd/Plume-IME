@@ -1,0 +1,91 @@
+# Exact codes for development tools and mixed-language vocabulary.
+---
+name: dev_tools
+version: '1.0'
+sort: by_weight
+...
+OpenSpec	OpenSpec	120
+Vue.js	Vuejs	120
+pnpm	pnpm	120
+rustc	rustc	120
+rustfmt	rustfmt	120
+Clippy	Clippy	120
+PySide	PySide	120
+Docker Compose	DockerCompose	120
+Windows Terminal	WindowsTerminal	120
+Git Bash	GitBash	120
+Claude API	ClaudeAPI	120
+OpenAI API	OpenAIAPI	120
+Codex CLI	CodexCLI	120
+Claude Code插件	ClaudeCodechajian	120
+Codex插件	Codexchajian	120
+OpenSpec规范	OpenSpecguifan	120
+MCP服务	MCPfuwu	120
+MCP服务器	MCPfuwuqi	120
+MCP工具	MCPgongju	120
+API文档	APIwendang	120
+API密钥	APImiyao	120
+API请求	APIqingqiu	120
+API响应	APIxiangying	120
+REST接口	RESTjiekou	120
+HTTP响应	HTTPxiangying	120
+HTTP状态码	HTTPzhuangtaima	120
+JSON格式	JSONgeshi	120
+JSON字符串	JSONzifuchuan	120
+SQL查询	SQLchaxun	120
+SQL脚本	SQLjiaoben	120
+SQL语法	SQLyufa	120
+MySQL数据库	MySQLshujuku	120
+Redis缓存	Redishuancun	120
+Git仓库	Gitcangku	120
+Git分支	Gitfenzhi	120
+Git合并	Githebing	120
+Git冲突	Gitchongtu	120
+GitHub项目	GitHubxiangmu	120
+GitHub地址	GitHubdizhi	120
+GitLab仓库	GitLabcangku	120
+git commit	gitcommit	120
+git pull	gitpull	120
+git push	gitpush	120
+git status	gitstatus	120
+git diff	gitdiff	120
+git clone	gitclone	120
+git checkout	gitcheckout	120
+git rebase	gitrebase	120
+git merge	gitmerge	120
+git branch	gitbranch	120
+cargo build	cargobuild	120
+cargo run	cargorun	120
+cargo test	cargotest	120
+cargo check	cargocheck	120
+cargo fmt	cargofmt	120
+cargo clippy	cargoclippy	120
+Rust项目	Rustxiangmu	120
+Rust开发	Rustkaifa	120
+Rust代码	Rustdaima	120
+Rust语言	Rustyuyan	120
+Rust编译器	Rustbianyiqi	120
+GPUI框架	GPUIkuangjia	120
+JetBrains插件	JetBrainschajian	120
+IDEA插件	IDEAchajian	120
+VS Code插件	VSCodechajian	120
+Vue组件	Vuezujian	120
+Vue项目	Vuexiangmu	120
+React组件	Reactzujian	120
+Spring Boot项目	SpringBootxiangmu	120
+Docker容器	Dockerrongqi	120
+Docker部署	Dockerbushu	120
+Linux命令	Linuxmingling	120
+Windows终端	Windowszhongduan	120
+PowerShell脚本	PowerShelljiaoben	120
+AI编程	AIbiancheng	120
+AI生成	AIshengcheng	120
+AI工具	AIgongju	120
+AI提示词	AItishici	120
+AI智能体	AIzhinengti	120
+AI工作流	AIgongzuoliu	120
+AI生图	AIshengtu	120
+AI视频	AIshipin	120
+AI应用	AIyingyong	120
+AI接口	AIjiekou	120
+AI开发	AIkaifa	120

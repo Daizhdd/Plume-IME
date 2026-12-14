@@ -1,0 +1,11 @@
+[package]
+name = "suyan-engine"
+edition.workspace = true
+version.workspace = true
+[dependencies]
+suyan-core.workspace = true
+anyhow.workspace = true
+windows.workspace = true
+
+[build-dependencies]
+cc = '1'

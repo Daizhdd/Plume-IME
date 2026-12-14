@@ -1,0 +1,11 @@
+[package]
+name = "suyan-tsf"
+edition.workspace = true
+version.workspace = true
+[lib]
+crate-type = ["cdylib"]
+[dependencies]
+suyan-core.workspace = true
+windows-core = "=0.62.2"
+windows = { workspace = true, features = ["Win32_System_Com","Win32_System_Ole","Win32_System_Variant","Win32_System_Registry","Win32_UI_TextServices","Win32_Graphics_Gdi","Win32_System_SystemServices","Win32_UI_Accessibility","Win32_System_SystemInformation","Win32_UI_Shell","Win32_UI_HiDpi"] }
+

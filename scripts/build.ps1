@@ -1,0 +1,24 @@
+param([switch]$SkipData, [string]$Model)
+. "$PSScriptRoot\env.ps1"
+& "$PSScriptRoot\dependencies.ps1"
+if (!$SkipData -or !(Test-Path build\data\build\suyan.prism.bin)){ & "$PSScriptRoot\data.ps1" -Model $Model }
+if (!(Test-Path build\data\build\melt_eng.table.bin)){throw 'Missing English dictionary'}
+if (!(Test-Path build\data\build\suyan_fuzzy_6_readonly.schema.yaml)){throw 'Rebuild the dictionaries with scripts/data.ps1'}
+$withModel = (Get-Content build\data\build\suyan.schema.yaml -Raw -Encoding utf8).Contains('wanxiang-lts-zh-hans')
+if ($Model -and !$withModel) {throw 'Rebuild data with -Model and without -SkipData'}
+if ($withModel -and (Get-FileHash build\data\wanxiang-lts-zh-hans.gram).Hash -ne $LyshenModelHash) {throw 'Model digest mismatch'}
+& "$PSScriptRoot\icons.ps1"
+cargo build --release --locked
+if($LASTEXITCODE){throw 'Build x64'}
+cargo build --release --locked -p suyan-tsf --target i686-pc-windows-msvc
+if($LASTEXITCODE){throw 'Build x86'}
+New-Item -ItemType Directory -Force build\notices,dist | Out-Null
+Copy-Item target\release\suyan-*.exe,target\release\verify.exe,target\release\probe.exe,target\release\suyan_tsf.dll,.cache\rime\dist\lib\rime.dll,.cache\rime\dist\bin\rime_dict_manager.exe build -Force
+Copy-Item target\i686-pc-windows-msvc\release\suyan_tsf.dll build\suyan_tsf32.dll -Force
+Copy-Item .cache\rime-ice-31ab2d1b4d0b12e94ec7346d9994998c4b02ff25\LICENSE build\notices\rime-ice.txt -Force
+Copy-Item .cache\librime-license.txt,NOTICE.md,resources\notices\*.txt build\notices -Force
+$defines = @()
+if ($withModel) { $defines += '/DWithModel' }
+& .cache\inno\ISCC.exe /Qp @defines installer\Suyan.iss
+if ($LASTEXITCODE){throw 'Installer build'}
+Get-FileHash dist\lyshen-Setup.exe | Format-List

@@ -1,0 +1,45 @@
+---
+name: dev
+version: '1.0'
+...
+数据库	shu ju ku	18000
+开发者	kai fa zhe	16000
+输入法	shu ru fa	18000
+前端	qian duan	15000
+后端	hou duan	15000
+源代码	yuan dai ma	13000
+编辑器	bian ji qi	12000
+智能体	zhi neng ti	16000
+大语言模型	da yu yan mo xing	18000
+提示词	ti shi ci	18000
+向量数据库	xiang liang shu ju ku	14000
+AI助手	A I zhu shou	18000
+AI助手	ai zhu shou	18000
+人工智能	ren gong zhi neng	18000
+单元测试	dan yuan ce shi	18000
+代码审查	dai ma shen cha	15000
+命令行	ming ling hang	14000
+中间件	zhong jian jian	14000
+接口文档	jie kou wen dang	16000
+北京大学	bei jing da xue	18000
+你好	ni hao	560000
+检索增强生成	jian suo zeng qiang sheng cheng	2600
+上下文窗口	shang xia wen chuang kou	2800
+提示词工程	ti shi ci gong cheng	3500
+向量检索	xiang liang jian suo	2600
+多模态模型	duo mo tai mo xing	2400
+多模态大模型	duo mo tai da mo xing	2200
+智能体开发	zhi neng ti kai fa	3000
+模型上下文协议	mo xing shang xia wen xie yi	1500
+智能体工作流	zhi neng ti gong zuo liu	2300
+版本回滚	ban ben hui gun	2400
+构建失败	gou jian shi bai	2700
+依赖冲突	yi lai chong tu	2500
+主键冲突	zhu jian chong tu	1600
+模型微调	mo xing wei tiao	2700
+文生图	wen sheng tu	2200
+图生图	tu sheng tu	2100
+文生视频	wen sheng shi pin	2100
+图生视频	tu sheng shi pin	2100
+首尾帧	shou wei zhen	2000
+负面提示词	fu mian ti shi ci	2400

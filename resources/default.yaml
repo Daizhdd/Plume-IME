@@ -1,0 +1,14 @@
+config_version: '1.0'
+schema_list:
+  - schema: suyan
+  - schema: suyan_fuzzy_1
+  - schema: suyan_fuzzy_2
+  - schema: suyan_fuzzy_3
+  - schema: suyan_fuzzy_4
+  - schema: suyan_fuzzy_5
+  - schema: suyan_fuzzy_6
+  - schema: suyan_fuzzy
+menu:
+  page_size: 9
+switcher:
+  hotkeys: []
