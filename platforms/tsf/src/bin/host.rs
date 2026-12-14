@@ -35,7 +35,7 @@ unsafe fn test(m: &ITfThreadMgr, profiles: &ITfInputProcessorProfileMgr) -> Resu
     let h = CreateWindowExW(
         WS_EX_APPWINDOW,
         w!("STATIC"),
-        w!("lyshen TSF verification"),
+        w!("Plume IME TSF verification"),
         WS_OVERLAPPEDWINDOW,
         120,
         140,

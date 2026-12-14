@@ -18,7 +18,7 @@ Use x64 Windows, PowerShell 7, Git and Rustup with the x64 MSVC host. Install th
 rustup show active-toolchain
 rustup target add i686-pc-windows-msvc
 .\scripts\build.ps1
-Get-FileHash .\dist\lyshen-Setup.exe -Algorithm SHA256
+Get-FileHash .\dist\Plume-IME-Setup.exe -Algorithm SHA256
 ```
 
 [依赖脚本](scripts/dependencies.ps1)下载并校验 librime、雾凇拼音、Inno Setup 和许可文件。[librime 补丁构建脚本](scripts/build-librime.ps1)基于官方 `librime 1.18.0` 源码与固定依赖应用 [patches/librime-1.18.0](patches/librime-1.18.0) 并编译优化版 `rime.dll`（传 `-OfficialRime` 可一键回退官方预编译库）。[构建脚本](scripts/build.ps1)编译词库、图标、64 位程序和两种位数的 TSF 组件，再生成安装包。修改词表或方案后运行完整构建。仅修改 Rust 时可用 `-SkipData` 复用已有词库。

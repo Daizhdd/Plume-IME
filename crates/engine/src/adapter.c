@@ -8,7 +8,7 @@ static RimeApi* api;
 void sy_start(const char *shared, const char *user) {
   RIME_STRUCT(RimeTraits, t);
   t.shared_data_dir=shared; t.user_data_dir=user;
-  t.distribution_name="lyshen"; t.distribution_code_name="suyan";
+  t.distribution_name="Plume IME"; t.distribution_code_name="suyan";
   t.distribution_version=SUYAN_VERSION; t.app_name="rime.suyan";
   t.min_log_level=2; t.log_dir="";
   api=rime_get_api(); api->setup(&t); api->initialize(&t);

@@ -45,22 +45,22 @@ impl ITfLangBarItem_Impl for Button_Impl{
     fn GetInfo(&self,p:*mut TF_LANGBARITEMINFO)->Result<()>{
         if p.is_null(){return Err(E_POINTER.into())}
         let mut info=TF_LANGBARITEMINFO{clsidService:CLASS,guidItem:GUID_LBI_INPUTMODE,dwStyle:TF_LBI_STYLE_BTN_BUTTON|TF_LBI_STYLE_SHOWNINTRAY,..Default::default()};
-        for (t,c) in info.szDescription.iter_mut().zip("lyshen拼音".encode_utf16()){*t=c;}
+        for (t,c) in info.szDescription.iter_mut().zip("轻羽输入法".encode_utf16()){*t=c;}
         unsafe{*p=info;} Ok(())
     }
     fn GetStatus(&self)->Result<u32>{Ok(0)}
     fn Show(&self,_:BOOL)->Result<()>{Ok(())}
-    fn GetTooltipString(&self)->Result<BSTR>{Ok(BSTR::from("lyshen拼音 · Shift 切换中英文"))}
+    fn GetTooltipString(&self)->Result<BSTR>{Ok(BSTR::from("轻羽输入法 · Shift 切换中英文"))}
 }
 impl ITfLangBarItemButton_Impl for Button_Impl{
     fn OnClick(&self,click:TfLBIClick,_:&POINT,_:*const RECT)->Result<()>{
-        if click==TF_LBI_CLK_LEFT{self.toggle()}else{launch("lyshen-settings.exe");Ok(())}
+        if click==TF_LBI_CLK_LEFT{self.toggle()}else{launch("plume-settings.exe");Ok(())}
     }
     fn InitMenu(&self,menu:Ref<ITfMenu>)->Result<()>{
         let mut unused=None;
         unsafe{menu.ok()?.AddMenuItem(1,0,Default::default(),Default::default(),&"输入法设置".encode_utf16().collect::<Vec<_>>(),&mut unused)}
     }
-    fn OnMenuSelect(&self,_:u32)->Result<()>{launch("lyshen-settings.exe");Ok(())}
+    fn OnMenuSelect(&self,_:u32)->Result<()>{launch("plume-settings.exe");Ok(())}
     fn GetIcon(&self)->Result<HICON>{
         use windows::Win32::UI::HiDpi::{GetDpiForSystem, GetSystemMetricsForDpi};
         let english = self.state()?.current.borrow().english;
@@ -88,7 +88,7 @@ impl List_Impl{
     fn get(&self)->Result<Rc<State>>{self.0.upgrade().ok_or(E_FAIL.into())}
 }
 impl ITfUIElement_Impl for List_Impl{
-    fn GetDescription(&self)->Result<BSTR>{Ok(BSTR::from("lyshen拼音候选"))}
+    fn GetDescription(&self)->Result<BSTR>{Ok(BSTR::from("轻羽输入法候选"))}
     fn GetGUID(&self)->Result<GUID>{Ok(GUID::from_u128(0x1a294761_b37a_4a7d_815a_c88d5385f4d0))}
     fn Show(&self,b:BOOL)->Result<()>{
         let s=self.get()?;s.visible.set(b.as_bool());

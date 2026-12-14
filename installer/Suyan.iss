@@ -1,14 +1,14 @@
-#define AppName "lyshen拼音"
+#define AppName "轻羽输入法"
 #define Version "0.1.6"
 ; Applications retain a loaded TIP until exit. Bind new sessions to the
 ; updated files without interrupting old sessions or waiting for a reboot.
-#define Tip64 "lyshen_tsf-" + Version + ".dll"
-#define Tip32 "lyshen_tsf32-" + Version + ".dll"
+#define Tip64 "plume_tsf-" + Version + ".dll"
+#define Tip32 "plume_tsf32-" + Version + ".dll"
 [Setup]
 AppId={{D05828A9-2B99-48EE-A7F1-A52ACB2D6A8B}
 AppName={#AppName}
 AppVersion={#Version}
-AppPublisher=lyshen
+AppPublisher=Plume IME
 DefaultDirName={autopf}\SuyanIME
 DefaultGroupName={#AppName}
 UsePreviousGroup=no
@@ -21,7 +21,7 @@ MinVersion=10.0
 PrivilegesRequired=admin
 SetupIconFile=..\resources\icons\suyan.ico
 OutputDir=..\dist
-OutputBaseFilename=lyshen-Setup
+OutputBaseFilename=Plume-IME-Setup
 Compression=lzma2/normal
 SolidCompression=yes
 CloseApplications=no
@@ -32,8 +32,8 @@ WizardStyle=modern
 Name: "zhcn"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 [Files]
 Source: "..\build\suyan-server.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\build\suyan-playground.exe"; DestDir: "{app}"; DestName: "lyshen-playground.exe"; Flags: ignoreversion
-Source: "..\build\suyan-settings.exe"; DestDir: "{app}"; DestName: "lyshen-settings.exe"; Flags: ignoreversion
+Source: "..\build\suyan-playground.exe"; DestDir: "{app}"; DestName: "plume-playground.exe"; Flags: ignoreversion
+Source: "..\build\suyan-settings.exe"; DestDir: "{app}"; DestName: "plume-settings.exe"; Flags: ignoreversion
 Source: "..\target\release\lyshen-profile.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build\rime.dll"; DestDir: "{app}"; Flags: comparetimestamp
 Source: "..\build\rime_dict_manager.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -48,10 +48,15 @@ Source: "..\build\suyan_tsf.dll"; DestDir: "{app}"; DestName: "{#Tip64}"; Flags:
 Type: files; Name: "{commonprograms}\素言拼音\素言拼音设置.lnk"
 Type: files; Name: "{commonprograms}\素言拼音\拼音试打.lnk"
 Type: dirifempty; Name: "{commonprograms}\素言拼音"
+Type: files; Name: "{commonprograms}\lyshen拼音\lyshen拼音设置.lnk"
+Type: files; Name: "{commonprograms}\lyshen拼音\lyshen拼音试打.lnk"
+Type: dirifempty; Name: "{commonprograms}\lyshen拼音"
+Type: files; Name: "{app}\lyshen-settings.exe"
+Type: files; Name: "{app}\lyshen-playground.exe"
 
 [Icons]
-Name: "{group}\{#AppName}设置"; Filename: "{app}\lyshen-settings.exe"; IconFilename: "{app}\{#Tip64}"
-Name: "{group}\{#AppName}试打"; Filename: "{app}\lyshen-playground.exe"; IconFilename: "{app}\{#Tip64}"
+Name: "{group}\{#AppName}设置"; Filename: "{app}\plume-settings.exe"; IconFilename: "{app}\{#Tip64}"
+Name: "{group}\{#AppName}试打"; Filename: "{app}\plume-playground.exe"; IconFilename: "{app}\{#Tip64}"
 
 [Run]
 Filename: "{app}\suyan-server.exe"; Flags: nowait runasoriginaluser
@@ -98,7 +103,7 @@ begin
   if Step <> ssPostInstall then Exit;
   ReleaseServerGate;
   if not InstallLayoutOrTip(LyshenTip, 0) then
-    RaiseException('无法将 lyshen拼音添加到当前用户的键盘列表。');
+    RaiseException('无法将轻羽输入法添加到当前用户的键盘列表。');
   if RegKeyExists(HKLM64, 'Software\Classes\CLSID\{75EEAC31-8642-4CD0-9501-A893207F1174}\InprocServer32') then begin
     { A new identity bypasses cached factories in Explorer and existing applications. }
     if not ExecAsOriginalUser(ExpandConstant('{app}\lyshen-profile.exe'), '--migrate', '', SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then

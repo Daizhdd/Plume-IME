@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="resources/icons/suyan.svg" width="64" alt="lyshen拼音 图标">
+<img src="resources/icons/suyan.svg" width="64" alt="轻羽输入法 (Plume IME) 图标">
 
-# lyshen拼音
+# 轻羽输入法 · Plume IME
 
 **面向 Windows 开发者的极速、克制、100% 本地离线简体中文输入法**
 
@@ -16,15 +16,15 @@
 
 <br>
 
-<img src="docs/preview-ui.png" width="820" alt="lyshen拼音 0.1.6 界面预览（试打、候选浮窗与设置）">
+<img src="docs/preview-ui.png" width="820" alt="轻羽输入法 (Plume IME) 0.1.6 界面预览（试打、候选浮窗与设置）">
 
 </div>
 
 ---
 
-## 为什么做 lyshen拼音？
+## 为什么做轻羽输入法（Plume IME）？
 
-在 IDE、终端、日志排查和即时聊天之间高频切换时，传统输入法常常存在**弹窗广告、工具栏遮挡、英文/命令混输别扭、长句偶发卡顿**等痛点。**lyshen拼音** 专注于把一件事做到极致：
+在 IDE、终端、日志排查和即时聊天之间高频切换时，传统输入法常常存在**弹窗广告、工具栏遮挡、英文/命令混输别扭、长句偶发卡顿**等痛点。**轻羽输入法（Plume IME，原名 lyshen拼音）** 专注于把一件事做到极致：
 
 - **内联拼音 + 极简候选浮窗**：未上屏拼音直接留在光标处，浮窗只呈现候选词，无常驻状态栏、无广告、无联网请求。
 - **为开发者顺手打磨**：原生收录开发工具、Git/Cargo 命令与中英混输词条——敲 `gitfenzhi` 空格得 **Git分支**，敲 `cargotest` 选 **cargo test**、回车保留 `cargotest`；数字后的 `3.14`、`12:30` 自动保持半角符号。
@@ -48,7 +48,7 @@
 <div align="center">
   <img src="docs/icons-0.1.2.png" width="520" alt="浅色与深色任务栏模式图标">
   <br>
-  <sub>浅色 / 深色系统主题下的托盘与语言栏模式图标（浅蓝 S · 中 · A）</sub>
+  <sub>浅色 / 深色系统主题下的托盘与语言栏模式图标示意（品牌图标 · 中 · A）</sub>
 </div>
 
 ---
@@ -84,11 +84,11 @@
 
 ### 方式一：直接安装（推荐）
 
-前往 [GitHub Releases](https://github.com/lss1314dks/lyshen-pinyin/releases/tag/v0.1.6) 下载最新的 `lyshen-Setup.exe` 并以管理员权限运行安装。
+前往 [GitHub Releases](https://github.com/lss1314dks/lyshen-pinyin/releases/tag/v0.1.6) 下载最新的 `Plume-IME-Setup.exe` 并以管理员权限运行安装。
 
-- 安装过程**保留系统原有的微软拼音**，无需重启即可使用。
-- 按 **`Win + 空格`** 切换到 **lyshen拼音**，在记事本输入 `nihao` 按空格上屏“你好”即验证完成。
-- 开始菜单内置 **lyshen拼音设置**（候选数 5～9、字号、主题、模糊音、学习开关、词库导出）与 **lyshen拼音试打**。
+- 安装过程**保留系统原有的微软拼音**，无需重启即可使用；已安装旧版 **lyshen拼音** 的用户可直接覆盖安装，完整保留配置、短语与个人词库。
+- 按 **`Win + 空格`** 切换到 **轻羽输入法**，在记事本输入 `nihao` 按空格上屏“你好”即验证完成。
+- 开始菜单内置 **轻羽输入法设置**（候选数 5～9、字号、主题、模糊音、学习开关、词库导出）与 **轻羽输入法试打**。
 
 ### 方式二：从源码本地构建
 
@@ -109,7 +109,7 @@ rustup target add i686-pc-windows-msvc
 .\scripts\build.ps1 -OfficialRime
 
 # 启动安装向导
-.\dist\lyshen-Setup.exe
+.\dist\Plume-IME-Setup.exe
 ```
 
 ---

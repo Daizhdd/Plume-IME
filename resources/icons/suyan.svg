@@ -5,8 +5,13 @@
       <stop offset=".53" stop-color="#32ABF8"/>
       <stop offset="1" stop-color="#2983EE"/>
     </linearGradient>
+    <mask id="quill-cut">
+      <rect width="64" height="64" fill="white"/>
+      <path fill="none" stroke="black" stroke-width="3.0" stroke-linecap="round" d="M22 40 L41 21"/>
+      <path fill="black" d="M35 28 L45 27 L41 32 Z"/>
+    </mask>
   </defs>
   <path fill="url(#sky)" d="M2 29C2 10 12 3 32 3s30 7 30 26-10 26-30 26h-6L13 61.5Q10 63 10 59.5V49C4 44 2 38 2 29Z"/>
-  <path fill="none" stroke="white" stroke-width="7.4" stroke-linecap="round"
-    d="M43 17.7C39 15 34.8 14 30.9 14 24 14 20 16.9 20 21.1 20 32.1 44.2 25.7 44.2 37.1 44.2 41.9 39.2 45 32.3 45 27.4 45 22.7 43.3 19.6 40.5"/>
+  <path fill="white" mask="url(#quill-cut)" d="M21 41 C20 26 30 14 47 13 C47 29 37 40 23 41 Z"/>
+  <path fill="none" stroke="white" stroke-width="3.8" stroke-linecap="round" d="M17 45 L24 38"/>
 </svg>

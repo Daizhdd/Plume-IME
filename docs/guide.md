@@ -6,13 +6,13 @@
 
 ![浅色和深色背景下的 S、中、A 图标 / Light and dark mode icons](icons-0.1.2.png)
 
-浅蓝 S 表示 lyshen拼音，**中** 和 **A** 分别表示中文和英文。单独按下再松开 Shift 切换模式。写代码时可在编辑器切到英文，在聊天窗口保留中文。按应用记忆的粒度是应用，同一应用的多个窗口可能共享状态。
+浅蓝羽毛图标表示 轻羽输入法（Plume IME），**中** 和 **A** 分别表示中文和英文。单独按下再松开 Shift 切换模式。写代码时可在编辑器切到英文，在聊天窗口保留中文。按应用记忆的粒度是应用，同一应用的多个窗口可能共享状态。
 
-The blue S identifies lyshen Pinyin. **中** means Chinese and **A** means English. Tap Shift alone to switch. Mode memory is per application, so two windows of the same app may share a mode.
+The sky-blue feather icon identifies Plume IME (轻羽输入法). **中** means Chinese and **A** means English. Tap Shift alone to switch. Mode memory is per application, so two windows of the same app may share a mode.
 
 ## 试打 · Practice
 
-打开开始菜单里的 lyshen拼音试打，逐行操作。随后在目标应用重复，便于区分词库问题和宿主兼容性问题。
+打开开始菜单里的 轻羽输入法试打，逐行操作。随后在目标应用重复，便于区分词库问题和宿主兼容性问题。
 
 Try these steps in the Start menu practice app, then repeat in the target editor to distinguish candidate issues from host integration problems.
 
@@ -53,6 +53,6 @@ Export learned Rime entries separately in Settings. To disable the imported tabl
 
 - **找不到输入法**。确认已安装简体中文语言，安装程序完成注册后重新打开目标应用，再检查 Win + 空格列表。
 - **只有某个应用异常**。在记事本复测，记录应用版本、位数、输入模式与按键。按[反馈指南](../SECURITY.md)去掉私人内容。
-- **卸载**。先备份，再切到其他输入法，打开 Windows 设置 → 应用 → 已安装的应用，找到 lyshen拼音并卸载。
+- **卸载**。先备份，再切到其他输入法，打开 Windows 设置 → 应用 → 已安装的应用，找到 轻羽输入法并卸载。
 
-If the IME is missing, check that Simplified Chinese is installed, reopen the app after installation and check Win + Space. For app-specific failures, compare with Notepad and report the version, architecture, mode and synthetic keystrokes. To remove the IME, back up your data, switch to another input method and uninstall lyshen拼音 under Windows Settings → Apps → Installed apps.
+If the IME is missing, check that Simplified Chinese is installed, reopen the app after installation and check Win + Space. For app-specific failures, compare with Notepad and report the version, architecture, mode and synthetic keystrokes. To remove the IME, back up your data, switch to another input method and uninstall 轻羽输入法 under Windows Settings → Apps → Installed apps.

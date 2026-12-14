@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="resources/icons/suyan.svg" width="64" alt="lyshen Pinyin logo">
+<img src="resources/icons/suyan.svg" width="64" alt="Plume IME logo">
 
-# lyshen Pinyin
+# Plume IME · 轻羽输入法
 
 **A fast, minimal, 100% offline Simplified Chinese IME built for Windows developers**
 
@@ -16,15 +16,15 @@
 
 <br>
 
-<img src="docs/preview-ui.png" width="820" alt="lyshen Pinyin 0.1.6 UI preview (Practice, Candidate Popup, and Settings)">
+<img src="docs/preview-ui.png" width="820" alt="Plume IME 0.1.6 UI preview (Practice, Candidate Popup, and Settings)">
 
 </div>
 
 ---
 
-## Why lyshen Pinyin?
+## Why Plume IME?
 
-Switching constantly between IDEs, terminals, log files, and chat windows exposes the worst flaws of conventional IMEs: floating toolbars, ad popups, awkward English/Chinese mixed typing, and sudden long-sentence input stalls. **lyshen Pinyin** focuses on doing one job cleanly:
+Switching constantly between IDEs, terminals, log files, and chat windows exposes the worst flaws of conventional IMEs: floating toolbars, ad popups, awkward English/Chinese mixed typing, and sudden long-sentence input stalls. **Plume IME** (轻羽输入法, formerly lyshen Pinyin) focuses on doing one job cleanly:
 
 - **Inline Pinyin + Lightweight Candidate Popup**: Unfinished Pinyin stays inline inside your editor; the floating popup shows only candidates. No persistent toolbar, no ads, no cloud calls.
 - **Built for Developer Workflows**: Ships with curated developer vocabulary, Git/Cargo commands, and mixed-language terms—type `gitfenzhi` + Space for **Git分支**, `cargotest` for **cargo test** (or Enter to keep `cargotest`), and `3.14` / `12:30` with automatic ASCII separators.
@@ -84,11 +84,11 @@ Full details (in Chinese): [docs/performance-optimization-0.1.6.md](docs/perform
 
 ### Option 1: Install Prebuilt Setup (Recommended)
 
-Download `lyshen-Setup.exe` from [GitHub Releases](https://github.com/lss1314dks/lyshen-pinyin/releases/tag/v0.1.6) and run it with administrator privileges.
+Download `Plume-IME-Setup.exe` from [GitHub Releases](https://github.com/lss1314dks/lyshen-pinyin/releases/tag/v0.1.6) and run it with administrator privileges.
 
-- Keeps **Microsoft Pinyin** installed; no reboot required.
-- Press **`Win + Space`** to select **lyshen拼音**, open Notepad, type `nihao`, and press `Space` to commit **你好**.
-- Open **lyshen拼音设置** (Settings) or **lyshen拼音试打** (Practice) from the Start menu to customize page size (5–9), font size, theme, fuzzy Pinyin, learning, and dictionary export.
+- Keeps **Microsoft Pinyin** installed; no reboot required. Upgrading from **lyshen拼音** is seamless and preserves all settings, phrases, and personal dictionaries.
+- Press **`Win + Space`** to select **轻羽输入法**, open Notepad, type `nihao`, and press `Space` to commit **你好**.
+- Open **轻羽输入法设置** (Settings) or **轻羽输入法试打** (Practice) from the Start menu to customize page size (5–9), font size, theme, fuzzy Pinyin, learning, and dictionary export.
 
 ### Option 2: Build from Source
 
@@ -109,7 +109,7 @@ rustup target add i686-pc-windows-msvc
 .\scripts\build.ps1 -OfficialRime
 
 # Launch installer
-.\dist\lyshen-Setup.exe
+.\dist\Plume-IME-Setup.exe
 ```
 
 ---

@@ -65,7 +65,7 @@ unsafe fn register(add:bool)->Result<()>{
     profiles.Register(&CLASS)?;
     // The Windows profile store also reads these as null-terminated strings.
     // HSTRING keeps a trailing zero outside the counted slice.
-    let description = HSTRING::from("lyshen拼音");
+    let description = HSTRING::from("轻羽输入法");
     let icon_file = HSTRING::from(dll.as_str());
     profiles.AddLanguageProfile(&CLASS, LANG, &PROFILE, &description, &icon_file, 0)?;
     for id in categories{cats.RegisterCategory(&CLASS,&id,&CLASS)?;}

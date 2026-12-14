@@ -1,6 +1,6 @@
 schema:
   schema_id: suyan
-  name: lyshen拼音
+  name: 轻羽输入法
   version: '1.1'
   dependencies: [melt_eng]
 engine:

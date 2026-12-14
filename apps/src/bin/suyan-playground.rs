@@ -43,7 +43,7 @@ fn main(){
     let mut engine=Engine::open().expect("Rime data");
     engine.settings=cfg.clone();
     let s=engine.session(false).unwrap();
-    desktop("lyshen拼音 · 试打",680.,320.,move|w,cx|{
+    desktop("轻羽输入法 · 试打",680.,320.,move|w,cx|{
         let focus=cx.focus_handle();focus.focus(w,cx);
         cx.new(|_|Pad{focus,text:String::new(),s,cfg})
     });

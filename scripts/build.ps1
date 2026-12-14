@@ -25,4 +25,4 @@ $defines = @()
 if ($withModel) { $defines += '/DWithModel' }
 & .cache\inno\ISCC.exe /Qp @defines installer\Suyan.iss
 if ($LASTEXITCODE){throw 'Installer build'}
-Get-FileHash dist\lyshen-Setup.exe | Format-List
+Get-FileHash dist\Plume-IME-Setup.exe | Format-List

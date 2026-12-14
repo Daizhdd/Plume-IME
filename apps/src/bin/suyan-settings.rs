@@ -10,7 +10,7 @@ fn transfer(path:PathBuf,import:bool)->anyhow::Result<String>{
     let dir=home().join("rime");fs::create_dir_all(&dir)?;
     if import{
         let file=fs::read_to_string(&path)?;
-        anyhow::ensure!(file.starts_with("# Rime user dictionary export"),"请选择从 lyshen拼音导出的用户词库");
+        anyhow::ensure!(file.starts_with("# Rime user dictionary export"),"请选择从 轻羽输入法 导出的用户词库");
     }
     let restart=ipc::control(suyan_core::Action::Shutdown);
     if restart{
@@ -66,7 +66,7 @@ impl Preferences {
             8|9=>{
                 let import=index==8;
                 let load=import.then(||cx.prompt_for_paths(PathPromptOptions{files:true,directories:false,multiple:false,prompt:Some("导入词库".into())}));
-                let save=(!import).then(||cx.prompt_for_new_path(&home(),Some("lyshen拼音用户词库.tsv")));
+                let save=(!import).then(||cx.prompt_for_new_path(&home(),Some("轻羽输入法用户词库.tsv")));
                 self.busy=true;self.note="等待选择文件".into();cx.notify();
                 cx.spawn(async move|this,cx|{
                     let file=if let Some(load)=load{load.await.ok().and_then(Result::ok).flatten().and_then(|mut p|p.pop())}else{save.unwrap().await.ok().and_then(Result::ok).flatten()};
@@ -136,12 +136,12 @@ impl Render for Preferences{
             panel=panel.child(group);
         }
         let footer=div().flex().justify_between().mt(px(4.)).text_size(px(12.)).text_color(rgb(c.dim))
-            .child(if self.note.is_empty(){concat!("lyshen拼音   ",env!("CARGO_PKG_VERSION")).to_owned()}else{self.note.clone()})
+            .child(if self.note.is_empty(){concat!("轻羽输入法   ",env!("CARGO_PKG_VERSION")).to_owned()}else{self.note.clone()})
             .child(div().flex().gap(px(16.)).children([(11,"重新加载"),(10,"恢复默认设置")].map(|(i,l)|
                 div().id(("action",i)).cursor_pointer().text_color(rgb(c.accent)).child(l).on_click(cx.listener(move|v,_,_,cx|v.run(i,cx))))));
         panel.child(footer)
     }
 }
-fn main(){desktop("lyshen拼音设置",440.,615.,|_,cx|cx.new(|_|Preferences{cfg:Settings::load(),note:String::new(),busy:false,details:false}));}
+fn main(){desktop("轻羽输入法设置",440.,615.,|_,cx|cx.new(|_|Preferences{cfg:Settings::load(),note:String::new(),busy:false,details:false}));}
 
 
