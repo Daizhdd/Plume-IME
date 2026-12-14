@@ -48,6 +48,7 @@ impl Settings {
 pub struct Frame {
     pub eaten:bool,pub commit:String,pub preedit:String,pub caret:i32,
     pub choices:Vec<String>,pub selected:usize,pub page:usize,pub more:bool,pub english:bool,
+    #[serde(default)] pub wide:bool,
     pub serial:u32
 }
 #[derive(Clone,Debug,Serialize,Deserialize)]

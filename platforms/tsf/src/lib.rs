@@ -164,13 +164,13 @@ fn translate(s:&State,v:usize)->Option<Key>{
     }
     if active {
         let k=match v{
-            8=>Some(Key::Back),13=>Some(Key::Enter),27=>Some(Key::Esc),32=>Some(Key::Space),33=>Some(Key::Prev),
+            8=>Some(Key::Back),13=>Some(Key::Enter),27=>Some(Key::Esc),33=>Some(Key::Prev),
             34=>Some(Key::Next),35=>Some(Key::End),36=>Some(Key::Home),37=>Some(Key::Left),38=>Some(Key::Up),
             39=>Some(Key::Right),40=>Some(Key::Down),46=>Some(Key::Delete),_=>None
         };
         if k.is_some(){return k}
     }
-    if v==32{return Some(Key::Space)}
+    if v==32{return (active || s.current.borrow().wide).then_some(Key::Space)}
     let c=match v{
         65..=90=>if sh{v as u8 as char}else{(v as u8+32) as char},
         48..=57=>if sh{b")!@#$%^&*("[v-48] as char}else{v as u8 as char},

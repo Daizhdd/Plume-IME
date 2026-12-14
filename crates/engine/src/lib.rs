@@ -226,7 +226,7 @@ impl Session{
             _=>pass()
         };
         self.digit=matches!(key,Char('0'..='9'))&&!active;
-        let mut f=f;f.english=self.english;
+        let mut f=f;f.english=self.english;f.wide=self.wide;
         if matches!(key,Width|Punctuation)&&!self.english{f.eaten=true;}
         self.frame=f.clone();f
     }
