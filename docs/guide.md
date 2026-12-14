@@ -10,6 +10,16 @@
 
 The sky-blue feather icon identifies Plume IME (轻羽输入法). **中** means Chinese and **A** means English. Tap Shift alone to switch. Mode memory is per application, so two windows of the same app may share a mode.
 
+## 设置与词库管理 · Settings and dictionaries
+
+在「模糊音」中先打开总开关，再选择容易混淆的读音组。总开关关闭时无法调整分组。关闭总开关会保留组合，再次打开总开关可恢复。候选外观支持每页 5～9 个候选、14～22 px 和三种颜色模式。
+
+在「自定义短语」中每行输入一条，例如 `dz 我的常用地址`。简码和内容用空格或 Tab 分隔，# 开头的行是注释，不计入条数。
+
+在「词库管理」中拖入或选择 UTF-8 编码的 TXT、TSV 文件，每个文件最多 16 MB。每行写一个词，或用 Tab 分隔词条和指定拼音，例如 `重庆	chong qing`。纯文本按单字生成拼音，多音字建议标明读音。空行和以 # 开头的注释不计入统计。文件内重复或无效的词条会跳过。
+
+新词库按来源保存到用户目录的 `imports` 文件夹。输入完整拼音时，导入的候选排在自定义短语之后。删除一个来源不会修改原文件、其他来源或原有学习记录。「导出合并词库」只导出各来源去重后的词条和拼音。「导出学习记录」使用 Rime 用户词库格式，重新导入时只读取词条与读音，不还原词频。
+
 ## 试打 · Practice
 
 打开开始菜单里的 轻羽输入法试打，逐行操作。随后在目标应用重复，便于区分词库问题和宿主兼容性问题。

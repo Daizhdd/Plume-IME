@@ -1,6 +1,14 @@
 use serde::{Deserialize, Serialize};
 use std::{path::PathBuf,fs,io};
+pub mod dictionaries;
 pub mod ipc;mod peer;
+
+pub fn parse_phrase(line: &str) -> Option<(&str, &str)> {
+    let (code, text) = line.trim_start_matches('\u{feff}').trim().split_once(char::is_whitespace)?;
+    let text = text.trim();
+    (code.len() <= 180 && code.bytes().all(|b| b.is_ascii_alphabetic())
+        && !text.is_empty() && text.len() < 512).then_some((code, text))
+}
 
 pub fn home() -> PathBuf {
     std::env::var_os("SUYAN_HOME").map(PathBuf::from).unwrap_or_else(||
@@ -28,7 +36,7 @@ impl Settings {
     }
     pub fn load()->Self {
         let mut r:Self=fs::read_to_string(home().join("settings.toml")).ok().and_then(|s|toml::from_str(&s).ok()).unwrap_or_default();
-        r.font=r.font.clamp(14,20);r.page=r.page.clamp(5,9);r
+        r.font=r.font.clamp(14,22);r.page=r.page.clamp(5,9);r
     }
     pub fn save(&self)->io::Result<()>{
         fs::create_dir_all(home())?;

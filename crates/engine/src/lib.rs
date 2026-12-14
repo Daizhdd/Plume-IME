@@ -28,7 +28,7 @@ extern "C" fn receive(ptr:*mut std::ffi::c_void,kind:i32,p:*const c_char,caret:i
 }
 struct Runtime;
 impl Drop for Runtime{fn drop(&mut self){unsafe{sy_stop()}}}
-pub struct Engine {rt:Rc<Runtime>,pub settings:Settings,words:Rc<HashMap<String,String>>}
+pub struct Engine {rt:Rc<Runtime>,pub settings:Settings,words:Rc<HashMap<String,Vec<String>>>}
 impl Engine{
     pub fn open()->Result<Self>{
         static STARTED:std::sync::OnceLock<()>=std::sync::OnceLock::new();
@@ -47,9 +47,20 @@ impl Engine{
         let mut words=HashMap::new();
         for line in include_str!("../../../resources/technical.tsv").lines().chain(
             fs::read_to_string(home().join("phrases.tsv")).unwrap_or_default().lines()){
-            if !line.starts_with('#') && let Some((a,b))=line.trim().split_once('\t')
-                && !b.is_empty()&&b.len()<512 && a.bytes().all(|c|c.is_ascii_alphabetic()){
-                words.insert(a.to_string(),b.to_string());
+            if let Some((a,b))=parse_phrase(line){
+                words.insert(a.to_string(),vec![b.to_string()]);
+            }
+        }
+        // Explicit short codes take precedence. Deduplicate across sources on reload.
+        if let Ok(sources)=dictionaries::load(){
+            let mut seen=std::collections::HashSet::new();
+            for (_,source) in sources {
+                for (key,value) in source.entries {
+                    if seen.insert((key.clone(),value.clone())) {
+                        let list=words.entry(key).or_default();
+                        if list.first()!=Some(&value){list.push(value);}
+                    }
+                }
             }
         }
         self.words=Rc::new(words);
@@ -65,12 +76,12 @@ impl Engine{
             anyhow::bail!("Unable to load the exact spelling schema");
         }
         Ok(Session{_rt:self.rt.clone(),id,exact,exact_raw:String::new(),promoted:0,words:self.words.clone(),page_size:cfg.page,english,punct_default:cfg.chinese_punctuation,wide:false,
-            chinese:cfg.chinese_punctuation,frame:Frame{english,..Default::default()},override_word:false,digit:false,quote:[false;2]})
+            chinese:cfg.chinese_punctuation,frame:Frame{english,..Default::default()},prefix:0,digit:false,quote:[false;2]})
     }
 }
 pub struct Session {
-    _rt:Rc<Runtime>, id:usize, exact:usize, exact_raw:String, promoted:usize, page_size:usize, words:Rc<HashMap<String,String>>,
-    punct_default:bool, english:bool,wide:bool,chinese:bool,override_word:bool,digit:bool,quote:[bool;2],pub frame:Frame
+    _rt:Rc<Runtime>, id:usize, exact:usize, exact_raw:String, promoted:usize, page_size:usize, words:Rc<HashMap<String,Vec<String>>>,
+    punct_default:bool, english:bool,wide:bool,chinese:bool,prefix:usize,digit:bool,quote:[bool;2],pub frame:Frame
 }
 impl Drop for Session{fn drop(&mut self){unsafe{
     sy_free(self.id);
@@ -83,7 +94,7 @@ impl Session{
         unsafe{let p=sy_raw(self.id);if p.is_null(){0}else{CStr::from_ptr(p).to_bytes().len()}}
     }
     fn exact_rank(&mut self,raw:&str,f:&Frame)->usize {
-        if self.exact==0 || self.override_word || f.choices.len()<2 ||
+        if self.exact==0 || self.prefix!=0 || f.choices.len()<2 ||
             !raw.bytes().any(|c| b"aeiouv".contains(&c)) || !raw.bytes().all(|c|c.is_ascii_lowercase() || c==b'\'') ||
             !f.preedit.is_ascii() {return 0;}
         let mut strict=Frame::default();
@@ -116,11 +127,17 @@ impl Session{
             unsafe{sy_clear(self.exact);}
             self.exact_raw.clear();
         }
-        let word=self.words.get(raw_cow.as_ref()).cloned();
-        if page==0 {self.override_word=word.is_some();}
-        let start=(page*self.page_size).saturating_sub(usize::from(self.override_word));
+        let words=self.words.get(raw_cow.as_ref()).map(Vec::as_slice).unwrap_or_default();
+        if page==0 {self.prefix=words.len();}
+        let offset=page*self.page_size;
+        let start=offset.saturating_sub(self.prefix);
         unsafe{sy_snapshot(self.id,start as i32,self.page_size as i32+1,std::ptr::from_mut(&mut f).cast(),receive)}
-        if page==0 && let Some(w)=word{if f.choices.first()==Some(&w){self.override_word=false;}else{f.choices.insert(0,w);}}
+        if page==0 && self.prefix==1 && f.choices.first()==words.first(){
+            self.prefix=0;
+        }
+        if offset<self.prefix {
+            f.choices.splice(0..0,words[offset..].iter().take(self.page_size+1).cloned());
+        }
         f.more=f.more || f.choices.len()>self.page_size;
         f.choices.truncate(self.page_size);
         self.promoted = if page==0 && self.exact!=0 {
@@ -136,8 +153,8 @@ impl Session{
         // Convert the visual position back to the engine index on every selection path.
         let original=if k==0 {self.promoted} else if k<=self.promoted {k-1} else {k};
         let pos=self.frame.page*self.page_size+original;
-        if self.override_word && pos==0 {return self.finish(self.frame.choices[0].clone());}
-        unsafe{sy_pick(self.id,(pos-usize::from(self.override_word)) as i32);}
+        if pos<self.prefix {return self.finish(self.frame.choices[k].clone());}
+        unsafe{sy_pick(self.id,(pos-self.prefix) as i32);}
         self.snapshot(0,0)
     }
     fn finish(&mut self,text:String)->Frame{

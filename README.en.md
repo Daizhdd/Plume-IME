@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="resources/icons/suyan.svg" width="64" alt="Plume IME logo">
+<img src="resources/icons/suyan.svg" width="64" alt="Plume IME feather logo">
 
 # Plume IME · 轻羽输入法
 
-**A fast, minimal, 100% offline Simplified Chinese IME built for Windows developers**
+**Feather-light, sub-millisecond, 100% offline Simplified Chinese IME built for Windows developers**
 
 [![Version](https://img.shields.io/badge/version-v0.1.6-0067C0?style=flat-square)](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.6)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64%20%26%20x86)-0078D6?style=flat-square)](CONTRIBUTING.md)
@@ -12,11 +12,13 @@
 [![Engine](https://img.shields.io/badge/engine-librime%201.18.0%20(Patched)-16A34A?style=flat-square)](patches/librime-1.18.0)
 [![Privacy](https://img.shields.io/badge/network-100%25%20Offline-0F766E?style=flat-square)](SECURITY.md)
 
-[简体中文](README.md) · English · [User Guide](docs/guide.md) · [0.1.6 Performance Report (ZH)](docs/performance-optimization-0.1.6.md) · [Build & Contribute](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[简体中文](README.md) · English · [Refactored UI](#refactored-gpui-interface--customization) · [Benchmarks](#v016-benchmark-results) · [Quick Start](#quick-start) · [User Guide](docs/guide.md) · [Perf Report (ZH)](docs/performance-optimization-0.1.6.md) · [Changelog](CHANGELOG.md)
 
 <br>
 
-<img src="docs/preview-ui.png" width="820" alt="Plume IME 0.1.6 UI preview (Practice, Candidate Popup, and Settings)">
+<img src="docs/preview-ui.png" width="880" alt="Plume IME refactored native GPUI Settings Center: Light Input Settings and Dark Appearance with live candidate preview">
+
+<sub>Newly refactored native GPUI Settings Center: Light Input Settings (left) and Dark Candidate Appearance with live preview (right)</sub>
 
 </div>
 
@@ -24,32 +26,51 @@
 
 ## Why Plume IME?
 
-Switching constantly between IDEs, terminals, log files, and chat windows exposes the worst flaws of conventional IMEs: floating toolbars, ad popups, awkward English/Chinese mixed typing, and sudden long-sentence input stalls. **Plume IME** (轻羽输入法, formerly lyshen Pinyin) focuses on doing one job cleanly:
+Switching constantly between IDEs, terminals, log files, and chat windows exposes the worst flaws of conventional IMEs: floating toolbars, ad popups, awkward mixed-language typing, cluttered preference dialogs, and sudden long-sentence stalls. **Plume IME** (轻羽输入法, formerly lyshen Pinyin) focuses on keeping Windows Chinese typing clean, predictable, and effortlessly fast:
 
-- **Inline Pinyin + Lightweight Candidate Popup**: Unfinished Pinyin stays inline inside your editor; the floating popup shows only candidates. No persistent toolbar, no ads, no cloud calls.
-- **Built for Developer Workflows**: Ships with curated developer vocabulary, Git/Cargo commands, and mixed-language terms—type `gitfenzhi` + Space for **Git分支**, `cargotest` for **cargo test** (or Enter to keep `cargotest`), and `3.14` / `12:30` with automatic ASCII separators.
-- **Per-Application Mode Memory**: Tap `Shift` to toggle Chinese/English—keep your editor in English and chat apps in Chinese automatically.
-- **Sub-Millisecond Long-Sentence Engine (`v0.1.6`)**: Two minimal, reversible `librime 1.18.0` patches plus end-to-end Rust/TSF/GPUI waste elimination bring 120-sentence P95 latency down to **`0.495 ms`** and 180-character stress peaks from `53–104 ms` to **`2.99 ms`** (zero timeouts).
-- **Out-of-Process Engine Isolation**: Thin x64/x86 Windows TSF DLLs forward keystrokes over verified Named Pipes to an isolated Rust + GPUI background service so host applications stay responsive and stable.
+| Highlight | Details |
+| --- | --- |
+| **Distraction-Free Inline Input** | Unfinished Pinyin stays inline at your caret; the floating popup shows only candidates—no persistent toolbar, no ads, zero telemetry or network calls |
+| **Refactored Native GPUI Design** | Modern two-column Fluent-inspired Settings Center with Light / Dark / System themes, 5–9 candidates per page, 14–22 px font sizing, and live candidate bar preview |
+| **Built-In Dictionary & Phrase Tools** | Drag-and-drop UTF-8 TXT / TSV dictionary imports (up to 16 MB/file, auto-Pinyin generation, per-source management & merged export) plus a built-in custom phrase editor |
+| **Built for Developer Workflows** | `85` developer terms + `184` mixed-language entries (`gitfenzhi` → **Git分支**, `cargotest` → **cargo test**, Enter keeps raw ASCII); automatic ASCII punctuation in `3.14` and `12:30` |
+| **Per-Application Mode Memory** | Tap `Shift` to toggle Chinese/English—your IDE stays English while browsers and chat apps stay Chinese automatically |
+| **Sub-Millisecond Engine (`v0.1.6`)** | Two minimal, reversible `librime 1.18.0` patches + end-to-end waste elimination bring 120-sentence P95 down to **`0.495 ms`** and 180-char stress peaks to **`2.99 ms`** (zero timeouts) |
 
 ---
 
-## Key Highlights
+## Refactored GPUI Interface & Customization
 
-| Area | Details |
-| --- | --- |
-| **Ultra-Low Latency** | 120 sentences P50 `0.19 ms` / P95 `0.50 ms`; 85 dev terms P50 `0.048 ms`; zero engine queries & zero text re-measurement on same-page `Up`/`Down` |
-| **Developer Ergonomics** | `85` developer terms + `184` mixed-language entries; clean plain-text commits in terminals; custom phrase support via `phrases.tsv` |
-| **Full Pinyin Support** | Full Pinyin, initials (`nh` → 你好, `beijdx` → 北京大学), continuous sentences, 3 independent fuzzy-Pinyin groups, and local user-dict learning |
-| **Native-Feel GPUI** | Candidate popup, settings panel, and practice window rendered with [GPUI](https://github.com/zed-industries/zed); automatic Windows light/dark theme & per-monitor HiDPI |
-| **100% Local & Private** | Zero telemetry or network dependencies; optional local-only migration script for Microsoft Pinyin personal entries (never bundled in installer) |
-| **Auditable & Reversible** | SHA-256 pinned upstream sources/dicts; pass `-OfficialRime` to `scripts/build.ps1` to package unmodified upstream `librime` anytime |
+The Settings Center has been redesigned from the ground up in [GPUI](https://github.com/zed-industries/zed) into a four-tab desktop workspace with crisp HiDPI typography, native light/dark styling, inline help modals, and real-time feedback:
 
 <div align="center">
-  <img src="docs/icons-0.1.2.png" width="520" alt="Light and dark mode taskbar icons">
+
+<img src="docs/preview-gallery.png" width="880" alt="Plume IME Fuzzy Pinyin and Drag-and-Drop Dictionary Management UI">
+
+<sub>Left: Fuzzy Pinyin master toggle & example pills · Right: Drag-and-drop multi-source Dictionary Manager</sub>
+
+</div>
+
+<br>
+
+| Settings Tab | Capabilities |
+| --- | --- |
+| **Input Settings (`输入设置`)** | • **Input habits**: per-app Chinese/English memory, Chinese punctuation toggle, quick link to fuzzy Pinyin status<br>• **Vocabulary habits**: local frequency learning toggle (built-in `?` dialog to copy/open `rime_ice.userdb`), built-in **Custom Phrase Editor** with live validation & entry count<br>• One-click **Reload** and safe **Reset to Defaults** (preserves imported dictionaries and custom phrases) |
+| **Fuzzy Pinyin (`模糊音`)** | • Dedicated **master toggle** that remembers your selected groups when turned off and restores them when re-enabled<br>• Independent toggles for **retroflex** (`z↔zh c↔ch s↔sh`), **nasals** (`an↔ang en↔eng in↔ing`), and **n/l** (`n↔l`) with clear example pills; exact matches always rank first |
+| **Appearance (`候选外观`)** | • Configure **5–9** candidates per page, **14–22 px** font size, and **System / Light / Dark** color themes<br>• Built-in **live candidate bar preview** that updates immediately as you adjust every option |
+| **Dictionaries (`词库管理`)** | • Drag-and-drop or multi-select UTF-8 `.txt` / `.tsv` files (up to 16 MB each); plain word lists auto-generate Pinyin, and polyphones accept `word<Tab>pinyin` or Rime export format<br>• Stored independently per source under `imports/` with detail inspection & safe deletion (never modifies original files or unrelated sources)<br>• One-click **Export Learned Vocabulary** (Rime format) or **Export Merged Dictionaries** (deduplicated) |
+
+<details>
+<summary><b>View taskbar & language bar mode indicators (Light / Dark Windows themes)</b></summary>
+
+<div align="center">
+  <br>
+  <img src="docs/icons-0.1.2.png" width="480" alt="Light and dark mode taskbar icons">
   <br>
   <sub>Taskbar & language bar mode indicators across light and dark Windows themes</sub>
 </div>
+
+</details>
 
 ---
 
@@ -86,9 +107,9 @@ Full details (in Chinese): [docs/performance-optimization-0.1.6.md](docs/perform
 
 Download `Plume-IME-Setup.exe` from [GitHub Releases](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.6) and run it with administrator privileges.
 
-- Keeps **Microsoft Pinyin** installed; no reboot required. Upgrading from **lyshen拼音** is seamless and preserves all settings, phrases, and personal dictionaries.
-- Press **`Win + Space`** to select **轻羽输入法**, open Notepad, type `nihao`, and press `Space` to commit **你好**.
-- Open **轻羽输入法设置** (Settings) or **轻羽输入法试打** (Practice) from the Start menu to customize page size (5–9), font size, theme, fuzzy Pinyin, learning, and dictionary export.
+- **Keeps Microsoft Pinyin & needs no reboot**: press **`Win + Space`** to select **轻羽输入法**, open Notepad, type `nihao`, and press `Space` to commit **你好**.
+- **Lossless in-place upgrade**: existing **lyshen拼音** users can install directly over their current installation while keeping all settings, phrases, and personal dictionaries.
+- **Included desktop tools**: open **轻羽输入法设置** (Settings) or **轻羽输入法试打** (Practice) from the Start menu.
 
 ### Option 2: Build from Source
 
@@ -126,7 +147,7 @@ rustup target add i686-pc-windows-msvc
 | **`↑` `↓` / `-` `=` / `PgUp` `PgDn`** | Move highlight / turn candidate pages | Zero engine re-query & zero layout churn on same-page moves |
 | **`Ctrl + .` / `Shift + Space`** | Toggle Chinese punctuation / full-width | Preserves ASCII `.` and `:` in `3.14` and `12:30` |
 
-> See the [User Guide](docs/guide.md) for Microsoft Pinyin personal vocabulary migration (`python scripts/import_microsoft.py --check --apply`), backups, troubleshooting, and uninstallation.
+> See the [User Guide](docs/guide.md) for custom phrase syntax, dictionary import formats, Microsoft Pinyin personal vocabulary migration (`python scripts/import_microsoft.py --check --apply`), backups, and uninstallation.
 
 ---
 
@@ -136,9 +157,9 @@ rustup target add i686-pc-windows-msvc
 flowchart LR
     Host["Host App\n(VS Code / Terminal / Browser)"] --> TSF["Windows TSF\n(x64 & x86 DLL)"]
     TSF -- "Named Pipe IPC\n(Process Verify + Tiered Timeouts)" --> Broker["Rust Broker\n(Session Pool + App Modes)"]
-    Broker --> Engine["suyan-engine\n(RimeContext Reuse + Incremental Exact)"]
+    Broker --> Engine["suyan-engine\n(RimeContext Reuse + Incremental Exact + Imports)"]
     Engine --> Rime["librime 1.18.0 (Patched)\n(Zero-Alloc DFS + Dominance Pruning)"]
-    Broker -- "Diffed UI State" --> GPUI["GPUI Candidate Popup\n(Cached Width + Single Refresh)"]
+    Broker -- "Diffed UI State" --> GPUI["GPUI Popup & Settings Center\n(Cached Width + 4-Tab Fluent UI)"]
     TSF -- "Inline Preedit & Commit" --> Host
 ```
 
@@ -147,26 +168,19 @@ flowchart LR
 | Path | Responsibility |
 | --- | --- |
 | [`platforms/tsf/`](platforms/tsf/src) | Windows x64/x86 TSF TIP: key handling, inline edit sessions, caret anchoring, language bar icon |
-| [`crates/core/`](crates/core/src) | Shared IPC protocol, tiered timeout budgets, Named Pipe transport, zero-alloc peer verification, settings |
-| [`crates/engine/`](crates/engine/src) | Rust session state machine, C adapter (`RimeContext.menu` reuse), `verify` benchmark & regression CLI |
-| [`apps/`](apps/src) | `suyan-server` (Broker + GPUI popup), `suyan-settings` (settings UI), `suyan-playground` (practice UI) |
+| [`crates/core/`](crates/core/src) | Shared IPC protocol, tiered timeouts, zero-alloc peer verification, settings, imported dictionary storage (`dictionaries.rs`) |
+| [`crates/engine/`](crates/engine/src) | Rust session state machine, C adapter (`RimeContext.menu` reuse), custom phrase & import integration, `verify` CLI |
+| [`apps/`](apps/src) | `suyan-server` (Broker + GPUI popup), `suyan-settings` (4-tab Settings Center + `settings/` dictionary & phrase modules), `suyan-playground` |
 | [`patches/librime-1.18.0/`](patches/librime-1.18.0) | Two minimal, auditable, reversible performance patches for `librime 1.18.0` |
-| [`resources/`](resources) | Rime schemas, developer & mixed-language dicts, light/dark SVG/ICO icons, third-party notices |
+| [`resources/`](resources) | Rime schemas, developer & mixed-language dicts, feather SVG/ICO icons, third-party notices |
 | [`scripts/`](scripts) | Dependency pinning, patched `librime` builder, dictionary compiler, sentence comparison, migration, packaging |
-| [`installer/`](installer/Suyan.iss) | Inno Setup installer with side-by-side versioned TSF DLL upgrades |
+| [`installer/`](installer/Suyan.iss) | Inno Setup installer with side-by-side versioned TSF DLL upgrades & lossless migration |
 
 ---
 
-## Validation & Documentation
+## Documentation, Privacy & Credits
 
-- **[0.1.6 Performance Optimization & Verification Report (ZH)](docs/performance-optimization-0.1.6.md)**: `rime.pdb` stack profiling data, root-cause proof, module-by-module change list, A/B benchmarks, and release SHA-256 digests.
-- **[0.1.5 Baseline Verification Report (ZH)](docs/input-verification-0.1.5.md)**: 26/26 checks on both x86 and x64 RichEdit hosts, isolated verification of 4,039 migrated personal entries, and Wanxiang language-model comparison (kept off by default due to latency and regressions).
-- **Pending interactive checks**: Case-by-case interactive retesting inside JetBrains IDEs and Windows Terminal remains planned for future updates.
-
----
-
-## Feedback, Privacy & Credits
-
+- **Reports**: [0.1.6 Performance Optimization & Verification Report (ZH)](docs/performance-optimization-0.1.6.md) · [0.1.5 Baseline Verification Report (ZH)](docs/input-verification-0.1.5.md) (case-by-case interactive retesting inside JetBrains IDEs and Windows Terminal remains planned for future updates)
 - **Issues**: [Open an issue](https://github.com/lss1314dks/Plume-IME/issues) with target app version, keystrokes, and expected output. Use synthetic examples and follow [SECURITY.md](SECURITY.md).
-- **Credits**: Powered by [librime 1.18.0](https://github.com/rime/librime), [Rime Ice](https://github.com/iDvel/rime-ice), curated entries from [Wanxiang](https://github.com/amzxyz/rime-wanxiang) and [rime-pinyin-simp](https://github.com/rime/rime-pinyin-simp), [GPUI](https://github.com/zed-industries/zed), and [windows-rs](https://github.com/microsoft/windows-rs). See [NOTICE.md](NOTICE.md) for full attributions.
+- **Credits**: Powered by [librime 1.18.0](https://github.com/rime/librime), [Rime Ice](https://github.com/iDvel/rime-ice), curated entries from [Wanxiang](https://github.com/amzxyz/rime-wanxiang) and [rime-pinyin-simp](https://github.com/rime/rime-pinyin-simp), [GPUI](https://github.com/zed-industries/zed), [windows-rs](https://github.com/microsoft/windows-rs), and [pinyin](https://crates.io/crates/pinyin). See [NOTICE.md](NOTICE.md) for full attributions.
 - **Licensing**: No open-source license has been selected for the original code yet; third-party components and dictionaries retain their original licenses.
