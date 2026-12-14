@@ -6,7 +6,7 @@
 
 **A fast, minimal, 100% offline Simplified Chinese IME built for Windows developers**
 
-[![Version](https://img.shields.io/badge/version-v0.1.6-0067C0?style=flat-square)](https://github.com/lss1314dks/lyshen-pinyin/releases/tag/v0.1.6)
+[![Version](https://img.shields.io/badge/version-v0.1.6-0067C0?style=flat-square)](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.6)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64%20%26%20x86)-0078D6?style=flat-square)](CONTRIBUTING.md)
 [![Stack](https://img.shields.io/badge/built%20with-Rust%20%2B%20GPUI%20%2B%20TSF-EA580C?style=flat-square)](Cargo.toml)
 [![Engine](https://img.shields.io/badge/engine-librime%201.18.0%20(Patched)-16A34A?style=flat-square)](patches/librime-1.18.0)
@@ -84,7 +84,7 @@ Full details (in Chinese): [docs/performance-optimization-0.1.6.md](docs/perform
 
 ### Option 1: Install Prebuilt Setup (Recommended)
 
-Download `Plume-IME-Setup.exe` from [GitHub Releases](https://github.com/lss1314dks/lyshen-pinyin/releases/tag/v0.1.6) and run it with administrator privileges.
+Download `Plume-IME-Setup.exe` from [GitHub Releases](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.6) and run it with administrator privileges.
 
 - Keeps **Microsoft Pinyin** installed; no reboot required. Upgrading from **lyshen拼音** is seamless and preserves all settings, phrases, and personal dictionaries.
 - Press **`Win + Space`** to select **轻羽输入法**, open Notepad, type `nihao`, and press `Space` to commit **你好**.
@@ -95,8 +95,8 @@ Download `Plume-IME-Setup.exe` from [GitHub Releases](https://github.com/lss1314
 Prerequisites: Windows 10/11 x64, PowerShell 7, Git, Rustup, Visual Studio C++ desktop tools (x64/x86 MSVC, CMake, Ninja, Windows SDK). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```powershell
-git clone https://github.com/lss1314dks/lyshen-pinyin.git
-cd lyshen-pinyin
+git clone https://github.com/lss1314dks/Plume-IME.git
+cd Plume-IME
 rustup target add i686-pc-windows-msvc
 
 # Full build (builds patched librime 1.18.0 + dictionaries + x64/x86 installer)
@@ -167,6 +167,6 @@ flowchart LR
 
 ## Feedback, Privacy & Credits
 
-- **Issues**: [Open an issue](https://github.com/lss1314dks/lyshen-pinyin/issues) with target app version, keystrokes, and expected output. Use synthetic examples and follow [SECURITY.md](SECURITY.md).
+- **Issues**: [Open an issue](https://github.com/lss1314dks/Plume-IME/issues) with target app version, keystrokes, and expected output. Use synthetic examples and follow [SECURITY.md](SECURITY.md).
 - **Credits**: Powered by [librime 1.18.0](https://github.com/rime/librime), [Rime Ice](https://github.com/iDvel/rime-ice), curated entries from [Wanxiang](https://github.com/amzxyz/rime-wanxiang) and [rime-pinyin-simp](https://github.com/rime/rime-pinyin-simp), [GPUI](https://github.com/zed-industries/zed), and [windows-rs](https://github.com/microsoft/windows-rs). See [NOTICE.md](NOTICE.md) for full attributions.
 - **Licensing**: No open-source license has been selected for the original code yet; third-party components and dictionaries retain their original licenses.

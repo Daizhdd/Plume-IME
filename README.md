@@ -6,7 +6,7 @@
 
 **面向 Windows 开发者的极速、克制、100% 本地离线简体中文输入法**
 
-[![Version](https://img.shields.io/badge/version-v0.1.6-0067C0?style=flat-square)](https://github.com/lss1314dks/lyshen-pinyin/releases/tag/v0.1.6)
+[![Version](https://img.shields.io/badge/version-v0.1.6-0067C0?style=flat-square)](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.6)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64%20%26%20x86)-0078D6?style=flat-square)](CONTRIBUTING.md)
 [![Stack](https://img.shields.io/badge/built%20with-Rust%20%2B%20GPUI%20%2B%20TSF-EA580C?style=flat-square)](Cargo.toml)
 [![Engine](https://img.shields.io/badge/engine-librime%201.18.0%20(Patched)-16A34A?style=flat-square)](patches/librime-1.18.0)
@@ -84,7 +84,7 @@
 
 ### 方式一：直接安装（推荐）
 
-前往 [GitHub Releases](https://github.com/lss1314dks/lyshen-pinyin/releases/tag/v0.1.6) 下载最新的 `Plume-IME-Setup.exe` 并以管理员权限运行安装。
+前往 [GitHub Releases](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.6) 下载最新的 `Plume-IME-Setup.exe` 并以管理员权限运行安装。
 
 - 安装过程**保留系统原有的微软拼音**，无需重启即可使用；已安装旧版 **lyshen拼音** 的用户可直接覆盖安装，完整保留配置、短语与个人词库。
 - 按 **`Win + 空格`** 切换到 **轻羽输入法**，在记事本输入 `nihao` 按空格上屏“你好”即验证完成。
@@ -95,8 +95,8 @@
 环境要求：Windows 10/11 x64、PowerShell 7、Git、Rustup、Visual Studio C++ 桌面开发工具（含 x64/x86 MSVC、CMake、Ninja 与 Windows SDK），详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ```powershell
-git clone https://github.com/lss1314dks/lyshen-pinyin.git
-cd lyshen-pinyin
+git clone https://github.com/lss1314dks/Plume-IME.git
+cd Plume-IME
 rustup target add i686-pc-windows-msvc
 
 # 完整构建（自动应用 librime 性能补丁 + 编译词库 + 打包 x64/x86 安装包）
@@ -167,6 +167,6 @@ flowchart LR
 
 ## 反馈、隐私与致谢
 
-- **问题反馈**：请前往 [GitHub Issues](https://github.com/lss1314dks/lyshen-pinyin/issues) 提交，附带目标应用版本、按键顺序与预期结果；提交前请使用虚构例句并参阅 [隐私与安全](SECURITY.md)。
+- **问题反馈**：请前往 [GitHub Issues](https://github.com/lss1314dks/Plume-IME/issues) 提交，附带目标应用版本、按键顺序与预期结果；提交前请使用虚构例句并参阅 [隐私与安全](SECURITY.md)。
 - **词库与开源致谢**：输入引擎基于 [librime 1.18.0](https://github.com/rime/librime)，主词库来自 [雾凇拼音 (rime-ice)](https://github.com/iDvel/rime-ice)，补充词条精选自 [万象拼音](https://github.com/amzxyz/rime-wanxiang) 与 [袖珍简化字拼音](https://github.com/rime/rime-pinyin-simp)，界面基于 [GPUI](https://github.com/zed-industries/zed) 与 [windows-rs](https://github.com/microsoft/windows-rs)。完整许可与署名见 [NOTICE.md](NOTICE.md)。
 - **许可说明**：原创代码暂未指定开源许可证；第三方组件与词库各自适用其原有许可。
