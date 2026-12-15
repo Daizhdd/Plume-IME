@@ -88,7 +88,7 @@ $srcDir = Join-Path $workDir 'librime-1.18.0'
 if (Test-Path $workDir) { Remove-Item -Recurse -Force $workDir }
 New-Item -ItemType Directory -Force $workDir | Out-Null
 $boostRoot = Join-Path $workDir 'boost_1_92_0'
-tar.exe -xf $boost7z -C $workDir boost_1_92_0/boost
+& $cmake -E chdir $workDir $cmake -E tar xf $boost7z -- boost_1_92_0/boost
 if ($LASTEXITCODE -or !(Test-Path "$boostRoot\boost\version.hpp")) { throw 'Failed to extract Boost headers' }
 $depsDir = Join-Path $workDir 'deps_extracted'
 New-Item -ItemType Directory -Force $depsDir | Out-Null
