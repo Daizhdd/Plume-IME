@@ -6,7 +6,7 @@
 
 **Feather-light, sub-millisecond, 100% offline Simplified Chinese IME built for Windows developers**
 
-[![Version](https://img.shields.io/badge/version-v0.1.7-0067C0?style=flat-square)](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.7)
+[![Version](https://img.shields.io/badge/version-v0.1.8-0067C0?style=flat-square)](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.8)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64%20%26%20x86)-0078D6?style=flat-square)](CONTRIBUTING.md)
 [![Stack](https://img.shields.io/badge/built%20with-Rust%20%2B%20GPUI%20%2B%20TSF-EA580C?style=flat-square)](Cargo.toml)
 [![Engine](https://img.shields.io/badge/engine-librime%201.18.0%20(Patched)-16A34A?style=flat-square)](patches/librime-1.18.0)
@@ -105,7 +105,7 @@ Full details (in Chinese): [docs/performance-optimization-0.1.6.md](docs/perform
 
 ### Option 1: Install Prebuilt Setup (Recommended)
 
-Download `Plume-IME-Setup.exe` from [GitHub Releases](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.7) and run it with administrator privileges.
+Download `Plume-IME-Setup.exe` from [GitHub Releases](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.8) and run it with administrator privileges.
 
 - **Keeps Microsoft Pinyin & needs no reboot**: press **`Win + Space`** to select **轻羽输入法**, open Notepad, type `nihao`, and press `Space` to commit **你好**.
 - **Lossless in-place upgrade**: existing **lyshen拼音** users can install directly over their current installation while keeping all settings, phrases, and personal dictionaries.

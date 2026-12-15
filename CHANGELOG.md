@@ -1,5 +1,11 @@
 # 更新记录 · Changelog
 
+## 0.1.8
+
+- 新增低开销 Emoji 快捷面板与短码输入：中文模式下输入冒号 `:` 弹出原生 GPUI 表情面板（`8×5` 网格分页、多分类切换、最近常用 MRU 本地持久化），支持英文短码（如 `:smile`）与拼音关键词（如 `:xiao`）检索、数字键快选及 `::` 直接输入冒号；设置中心「输入设置」新增「Emoji 快捷面板」开关与 `?` 说明。Added a low-overhead native GPUI Emoji Quick Picker & shortcode input (`:` in Chinese mode) featuring an `8×5` paginated grid, category tabs, persistent MRU history, English shortcode & Pinyin keyword search, `::` literal colon passthrough, and a toggle in Settings.
+- 候选框高刷与突发更新优化：解除非激活候选弹窗的 GPUI 默认 30 Hz 限帧（`inactive_frame_interval: None`），新增 7 ms 突发更新合并与独立点击回调序号追踪，避免仅序号变化触发冗余重绘；实测 60/120 次/秒档覆盖率达 100%（帧间隔 P95 分别为 17.52 ms / 9.33 ms），并配套提供压测工具 `scripts/stress-candidate.ps1` 与[第一阶段性能验证报告](docs/performance-candidate-phase1.md)。Lifted GPUI's default 30 Hz inactive-window cap (`inactive_frame_interval: None`) on the candidate popup, added 7 ms burst coalescing and isolated click-serial tracking to eliminate redundant redraws, achieving 100% draw coverage at 60/120 Hz (P95 frame gap 17.52 ms / 9.33 ms), along with `scripts/stress-candidate.ps1` and [performance verification report](docs/performance-candidate-phase1.md).
+- 中文半角空格修复与文档优化：修复中文半角模式下未组词时单按空格键无法正常上屏的问题，并将中英文 README 架构图替换为高清晰矢量 SVG。Fixed pressing `Space` while idle in Chinese half-width mode failing to commit a space, and replaced Mermaid diagrams in READMEs with crisp bilingual SVG architecture diagrams.
+
 ## 0.1.7
 
 - 品牌更名与图标焕新：正式更名为 **轻羽输入法 · Plume IME**，启用全新羽毛主图标，安装包更名为 `Plume-IME-Setup.exe`；完整保留 TSF 标识、安装 ID 与 `%LOCALAPPDATA%\SuyanIME` 数据目录，支持从 `lyshen拼音` 无损原地升级。Renamed to **Plume IME (轻羽输入法)** with a new feather icon and `Plume-IME-Setup.exe` installer while preserving TSF CLSID, AppId, and user data paths for lossless in-place upgrades.
