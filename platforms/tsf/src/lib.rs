@@ -2,6 +2,7 @@
 use std::{cell::{Cell,RefCell},rc::{Rc,Weak},ffi::c_void,mem::ManuallyDrop,path::PathBuf};
 use windows::{core::*,Win32::{Foundation::*,System::{Com::*,LibraryLoader::*,Registry::*,Threading::*},UI::{TextServices::*,Input::KeyboardAndMouse::*,WindowsAndMessaging::*}}};
 use suyan_core::*;
+mod delivery;
 mod edit;
 mod register;
 mod ui;
@@ -18,14 +19,34 @@ struct State {
     tap:RefCell<ShiftTap>,current:RefCell<Frame>,sink:Cell<HWND>,
     ui:Cell<Option<u32>>, visible:Cell<bool>, layout:Cell<Option<u32>>,last:Cell<Option<Anchor>>,
     button:RefCell<Option<ITfLangBarItem>>,button_sink:RefCell<Option<ITfLangBarItemSink>>,
+    order:delivery::EditOrder,
     flags:Cell<u32>,retry:Cell<u64>,busy:Cell<bool>,last_digit:Cell<bool>
 }
 impl State{
-    fn ask(&self,action:Action)->Option<Frame>{
-        let serial=self.serial.get().wrapping_add(1);self.serial.set(serial);
-        let out=ipc::call(&Request{session:self.session.get(),serial,action});
-        if out.is_none(){self.connected.set(false);}
+    fn request(&self, action: Action) -> Option<ipc::Reply> {
+        let serial = self.serial.get().wrapping_add(1);
+        self.serial.set(serial);
+        let out = ipc::call_checked(&Request { session: self.session.get(), serial, action });
+        if !matches!(out, Some(Ok(_))) { self.connected.set(false); }
         out
+    }
+    fn ask(&self, action: Action) -> Option<Frame> {
+        self.request(action)?.ok()
+    }
+    fn input(&self, key: Key) -> Option<Frame> {
+        let generation = self.session.get();
+        delivery::deliver(
+            || self.request(Action::Input(key.clone())),
+            || {
+                // An expired idle session can be recreated. A live composition
+                // cannot: replacing it would overwrite the user's preedit.
+                self.session.get() == generation
+                    && self.composition.borrow().is_none()
+                    && self.current.borrow().preedit.is_empty()
+                    && self.focus()
+                    && self.session.get() == generation
+            },
+        )
     }
     fn set_frame(&self, frame: Frame) {
         let english = frame.english;
@@ -60,6 +81,7 @@ impl State{
         self.last.set(None);
     }
     fn reset(self:&Rc<Self>){
+        self.order.reset();
         self.tap.replace(ShiftTap::default());
         self.end_ui();
         if self.had_session.replace(false){self.ask(Action::Blur);}
@@ -95,15 +117,26 @@ impl State{
     }
     fn do_key(self:&Rc<Self>,c:&ITfContext,key:Key)->Result<bool>{
         self.bind(c);
-        if !self.focus(){return Ok(false)}
-        let request:ITfEditSession=edit::Edit{state:self.clone(),ctx:c.clone(),generation:self.session.get(),key:Some(key)}.into();
-        let hr=unsafe{c.RequestEditSession(self.tid.get(),&request,TF_ES_SYNC|TF_ES_READWRITE)}?;
-        if hr==TF_E_SYNCHRONOUS {
-            unsafe{c.RequestEditSession(self.tid.get(),&request,TF_ES_ASYNC|TF_ES_READWRITE)}?.ok()?;
-            return Ok(true)
+        let generation = self.session.get();
+        if !self.focus() || self.session.get() != generation { return Ok(false); }
+        let request = |ticket| -> ITfEditSession {
+            edit::Edit {
+                state: self.clone(), ctx: c.clone(), generation, key: Some(key.clone()),
+                ticket: Cell::new(ticket),
+            }.into()
+        };
+        if !self.order.pending() {
+            let sync = request(None);
+            let hr = unsafe { c.RequestEditSession(self.tid.get(), &sync, TF_ES_SYNC | TF_ES_READWRITE) }?;
+            if hr != TF_E_SYNCHRONOUS {
+                hr.ok()?;
+                return Ok(hr != S_FALSE && self.current.borrow().eaten);
+            }
         }
-        hr.ok()?;
-        Ok(hr!=S_FALSE && self.current.borrow().eaten)
+        if self.session.get() != generation { return Ok(false); }
+        let queued = request(Some(self.order.ticket()));
+        unsafe { c.RequestEditSession(self.tid.get(), &queued, TF_ES_ASYNC | TF_ES_READWRITE) }?.ok()?;
+        Ok(true)
     }
 }
 
@@ -189,6 +222,8 @@ fn translate(s:&State,v:usize)->Option<Key>{
 impl ITfKeyEventSink_Impl for Service_Impl{
     fn OnSetFocus(&self,f:BOOL)->Result<()>{if f.as_bool(){self.state.focus();}else{self.state.reset();} Ok(())}
     fn OnTestKeyDown(&self,c:Ref<ITfContext>,w:WPARAM,_:LPARAM)->Result<BOOL>{
+        // Do not claim keys that the edit-session re-entrancy guard will pass through.
+        if self.state.busy.get() { return Ok(false.into()); }
         if !shift(w.0){self.state.tap.replace(ShiftTap::default());}
         let key = translate(&self.state, w.0);
         // Fallback for controls that cannot expose text to the left of the caret.
@@ -201,6 +236,7 @@ impl ITfKeyEventSink_Impl for Service_Impl{
     fn OnTestKeyUp(&self,_:Ref<ITfContext>,w:WPARAM,_:LPARAM)->Result<BOOL>{Ok((shift(w.0)&&self.state.tap.borrow().pending()).into())}
     fn OnKeyDown(&self,c:Ref<ITfContext>,w:WPARAM,l:LPARAM)->Result<BOOL>{
         let s=&self.state;
+        if s.busy.get() { return Ok(false.into()); }
         s.tap.borrow_mut().down(shift(w.0),pressed(VK_CONTROL)||pressed(VK_MENU)||pressed(VK_LWIN)||pressed(VK_RWIN),l.0&(1<<30)!=0);
         if let Some(k)=translate(s,w.0){return Ok(s.key(c.ok()?,k).into())}
         Ok(false.into())

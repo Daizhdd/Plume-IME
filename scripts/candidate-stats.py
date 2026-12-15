@@ -34,13 +34,16 @@ for (run, hz, elapsed), rows in groups.items():
                   coverage=round(100*len(times)/len(rows), 2),
                   gap50=pct(gaps, 50), gap95=pct(gaps), gap99=pct(gaps, 99),
                   over25=sum(g > 25000 for g in gaps), over50=sum(g > 50000 for g in gaps),
-                  ipc95=pct([us for _, us, _ in rows]))
+                  ipc95=pct([us for _, us, _ in rows]),
+                  ipc99=pct([us for _, us, _ in rows], 99))
     for name, start, end in [
         ("engine", "input", "engine"), ("queue", "queue", "ui"),
         ("layout", "ui", "layout"), ("place", "place", "refresh"),
         ("wait", "refresh", "render"), ("broker_to_render", "input", "render")
     ]:
-        result[name + "95"] = pct([e[end]-e[start] for e, _, _ in rows if start in e and end in e])
+        samples = [e[end]-e[start] for e, _, _ in rows if start in e and end in e]
+        result[name + "95"] = pct(samples)
+        result[name + "99"] = pct(samples, 99)
     results.append(result)
 
 if not results:

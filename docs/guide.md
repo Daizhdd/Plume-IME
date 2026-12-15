@@ -14,6 +14,10 @@ The sky-blue feather icon identifies Plume IME (轻羽输入法). **中** means 
 
 在「模糊音」中先打开总开关，再选择容易混淆的读音组。总开关关闭时无法调整分组。关闭总开关会保留组合，再次打开总开关可恢复。候选外观支持每页 5～9 个候选、14～22 px 和三种颜色模式。
 
+输入 `:` 后，短码和拼音不区分大小写，Enter 保留原文。「记住常用 Emoji」独立于本地词频学习。关闭后不再使用或新增历史，「清空记录」仅移除本机的 Emoji 排序记录，重新打开面板生效。
+
+Emoji lookup is case-insensitive; Enter keeps the text as typed. Recent Emoji history is independent of word learning. Turn it off to pause ranking and recording, or clear only Emoji history and reopen the panel.
+
 在「自定义短语」中每行输入一条，例如 `dz 我的常用地址`。简码和内容用空格或 Tab 分隔，# 开头的行是注释，不计入条数。
 
 在「词库管理」中拖入或选择 UTF-8 编码的 TXT、TSV 文件，每个文件最多 16 MB。每行写一个词，或用 Tab 分隔词条和指定拼音，例如 `重庆	chong qing`。纯文本按单字生成拼音，多音字建议标明读音。空行和以 # 开头的注释不计入统计。文件内重复或无效的词条会跳过。

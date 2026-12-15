@@ -20,7 +20,7 @@ impl ITfTextLayoutSink_Impl for Layout_Impl{
         if let Some(s)=self.0.upgrade() && !s.busy.get() && s.composition.borrow().is_some() && s.context.borrow().as_ref()==c.as_ref(){
             if code==TF_LC_DESTROY{s.ask(Action::Hide);return Ok(())}
             let ctx=c.ok()?;
-            let obj:ITfEditSession=Edit{state:s.clone(),ctx:ctx.clone(),generation:s.session.get(),key:None}.into();
+            let obj:ITfEditSession=Edit{state:s.clone(),ctx:ctx.clone(),generation:s.session.get(),key:None,ticket:Cell::default()}.into();
             unsafe{let _=ctx.RequestEditSession(s.tid.get(),&obj,TF_ES_READ|TF_ES_ASYNC);}
         }Ok(())
     }
@@ -59,9 +59,31 @@ unsafe fn preceded_by_digit(ctx: &ITfContext, ec: u32) -> Result<bool> {
 }
 
 #[implement(ITfEditSession)]
-pub(super) struct Edit{pub state:Rc<State>,pub ctx:ITfContext,pub generation:u64,pub key:Option<Key>}
+pub(super) struct Edit{pub state:Rc<State>,pub ctx:ITfContext,pub generation:u64,pub key:Option<Key>,pub ticket:Cell<Option<Rc<()>>>}
 impl ITfEditSession_Impl for Edit_Impl{
-    fn DoEditSession(&self,ec:u32)->Result<()>{unsafe{
+    fn DoEditSession(&self,ec:u32)->Result<()>{
+        let Some(ticket) = self.ticket.take() else {
+            return unsafe { self.apply(ec) };
+        };
+        let s = &self.state;
+        // A deactivated/re-activated TIP can reuse its initial numeric ID.
+        // Do not touch the new context's busy flag, UI or input for old work.
+        if !s.order.owns(&ticket) || s.session.get() != self.generation {
+            return Ok(());
+        }
+        // OnKeyDown has normally returned. Guard the actual async edit against
+        // re-entrant COM notifications just as we guard synchronous edits.
+        let was_busy = s.busy.replace(true);
+        let result = unsafe { self.apply(ec) };
+        if result.is_err() && s.order.owns(&ticket) && s.session.get() == self.generation {
+            s.reset();
+        }
+        s.busy.set(was_busy);
+        result
+    }
+}
+impl Edit_Impl {
+    unsafe fn apply(&self, ec: u32) -> Result<()> {
         let s=&self.state;
         if s.session.get()!=self.generation{return Ok(())}
         if let Some(k)=self.key.clone(){
@@ -75,7 +97,7 @@ impl ITfEditSession_Impl for Edit_Impl{
                 }
                 _ => k,
             };
-            let f=s.ask(Action::Input(k)).ok_or(Error::from(E_FAIL))?;
+            let f=s.input(k).ok_or(Error::from(E_FAIL))?;
             let text_same={
                 let prev=s.current.borrow();
                 f.commit.is_empty()
@@ -117,9 +139,8 @@ impl ITfEditSession_Impl for Edit_Impl{
             s.last.set(Some(anchor));s.ask(Action::Show(anchor));
         }
         Ok(())
-    }}
-}
-impl Edit_Impl {
+    }
+
     unsafe fn write(&self,ec:u32,composing:bool,text:&[u16],caret_pos:i32)->Result<()>{
         let s=&self.state;
         let old=s.composition.borrow().clone();

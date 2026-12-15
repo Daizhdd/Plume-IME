@@ -1,0 +1,28 @@
+name: Windows regression tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Test release checks
+        shell: pwsh
+        run: ./scripts/test-release.ps1
+      - name: Build both TSF architectures and run the candidate gate
+        shell: pwsh
+        run: |
+          rustup target add i686-pc-windows-msvc
+          if ($LASTEXITCODE) { throw 'Rust target installation failed' }
+          ./scripts/build.ps1 -OfficialRime
+          cargo test --locked --release -p suyan-tsf --lib --target i686-pc-windows-msvc -- --test-threads=1
+          if ($LASTEXITCODE) { throw 'x86 TSF tests failed' }

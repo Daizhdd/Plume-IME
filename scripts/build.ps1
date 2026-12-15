@@ -21,6 +21,7 @@ Copy-Item target\release\suyan-*.exe,target\release\verify.exe,target\release\pr
 Copy-Item target\i686-pc-windows-msvc\release\suyan_tsf.dll build\suyan_tsf32.dll -Force
 Copy-Item .cache\rime-ice-31ab2d1b4d0b12e94ec7346d9994998c4b02ff25\LICENSE build\notices\rime-ice.txt -Force
 Copy-Item .cache\librime-license.txt,NOTICE.md,resources\notices\*.txt build\notices -Force
+& "$PSScriptRoot\test-candidates.ps1"
 $version = (cargo metadata --no-deps --format-version 1 --locked | ConvertFrom-Json).packages |
     Where-Object name -eq 'suyan' | Select-Object -ExpandProperty version
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid release version' }

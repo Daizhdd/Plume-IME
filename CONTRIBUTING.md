@@ -44,6 +44,10 @@ The dependency script downloads pinned artifacts and checks their digests. `scri
 cargo test --locked -p suyan-core
 ```
 
+完整构建在打包前自动运行 [候选回归门禁](scripts/test-candidates.ps1)：隔离测试目录、Release 测试和 120 句公开语料（首选至少 100 句，见[基线](docs/performance-optimization-0.1.6.md)）。引擎集成测试需要已编译的词库。用 [Windows 宿主清单](docs/windows-regression.md) 单独记录真实应用结果。
+
+The build runs release tests and a public corpus gate before packaging. Engine integration tests require compiled dictionaries. Record real app results separately using the [Windows checklist](docs/windows-regression.md).
+
 完整构建后，在单独的 PowerShell 窗口使用隔离目录检查候选。退出窗口后环境变量失效。
 
 After a full build, run candidate checks in a separate PowerShell session with isolated data. Close that session afterwards.

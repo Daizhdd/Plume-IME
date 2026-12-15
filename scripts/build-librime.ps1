@@ -8,9 +8,50 @@ $ErrorActionPreference = 'Stop'
 $root = $PWD.Path
 $cacheDir = Join-Path $root '.cache\librime-src'
 $outDist = Join-Path $root '.cache\rime-patched\dist'
-$marker = Join-Path $outDist 'patchset.txt'
+. "$PSScriptRoot\librime-cache.ps1"
 
-if (!$Force -and (Test-Path "$outDist\lib\rime.dll") -and (Test-Path $marker) -and ((Get-Content $marker -Raw).Trim() -eq $PatchSet)) {
+# Locate MSVC BuildTools / Visual Studio + CMake + Ninja
+$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+if (!(Test-Path $vswhere)) { throw 'vswhere.exe not found (Visual Studio / BuildTools required)' }
+$vsRoot = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+if (!$vsRoot) { throw 'Visual Studio C++ x64 build tools not found' }
+$vcvars = Join-Path $vsRoot 'VC\Auxiliary\Build\vcvars64.bat'
+$cmake = Get-ChildItem -Path $vsRoot -Recurse -Filter cmake.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+$ninja = Get-ChildItem -Path $vsRoot -Recurse -Filter ninja.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+if (!$cmake) { $cmake = (Get-Command cmake.exe).Source }
+if (!$ninja) { $ninja = (Get-Command ninja.exe).Source }
+
+# Select patches from patches/librime-1.18.0/
+$patchDir = Join-Path $root 'patches\librime-1.18.0'
+$patches = @()
+if ($PatchSet -in @('B', 'AB')) { $patches += Join-Path $patchDir '0001-table-query-zero-alloc-dfs.patch' }
+if ($PatchSet -eq 'AB') { $patches += Join-Path $patchDir '0002-syllabifier-per-vertex-dominance.patch' }
+
+$ignorePaths = @()
+if ($env:CONDA_PREFIX) { $ignorePaths += "$($env:CONDA_PREFIX)\Library" }
+$pyCmd = Get-Command python.exe -ErrorAction SilentlyContinue
+if ($pyCmd) {
+    $pyLib = Join-Path (Split-Path -Parent $pyCmd.Source) 'Library'
+    if (Test-Path $pyLib) { $ignorePaths += $pyLib }
+}
+$ignoreArg = if ($ignorePaths.Count -gt 0) { "-DCMAKE_IGNORE_PREFIX_PATH=`"$(($ignorePaths | Select-Object -Unique) -join ';')`"" } else { '' }
+
+# Ask the same x64 environment used by CMake which toolset and SDK it selected.
+$vcEnv = & cmd.exe /d /c "call `"$vcvars`" >nul && set" |
+    Where-Object { $_ -match '^(VCToolsInstallDir|VCToolsVersion|WindowsSdkVerBinPath|WindowsSDKVersion|INCLUDE|LIB|CL|_CL_|LINK|_LINK_|CC|CXX|CMAKE_TOOLCHAIN_FILE|CMAKE_PREFIX_PATH)=' }
+if ($LASTEXITCODE) { throw 'Failed to query the MSVC environment' }
+$toolset = @{}
+foreach ($entry in $vcEnv) {
+    $name, $value = $entry -split '=', 2
+    $toolset[$name] = $value
+}
+$msvcBin = Join-Path $toolset.VCToolsInstallDir 'bin\Hostx64\x64'
+$rc = Join-Path $toolset.WindowsSdkVerBinPath 'x64\rc.exe'
+# Hash the recipe itself, including download pins, CMake flags and embedded compat shim.
+$inputs = @($PSCommandPath, "$PSScriptRoot\env.ps1", "$PSScriptRoot\librime-cache.ps1",
+    $vcvars, $cmake, $ninja, "$msvcBin\cl.exe", "$msvcBin\link.exe", $rc) + $patches
+$key = Get-LibrimeKey $inputs (@($PatchSet, $ignoreArg) + $vcEnv)
+if (!$Force -and (Test-LibrimeCache $outDist $key)) {
     Write-Output "Patched librime ($PatchSet) is already up to date: $outDist\lib\rime.dll"
     return
 }
@@ -40,40 +81,20 @@ Get-PinnedFile $deps7z 'https://github.com/rime/librime/releases/download/1.18.0
 Get-PinnedFile $boost7z 'https://archives.boost.io/release/1.92.0/source/boost_1_92_0.7z' '57F2DED2390068A44D88748425067E01A8C285257A4D9611D04ADE9D8EC68615'
 Get-PinnedFile $spdlogTar 'https://github.com/gabime/spdlog/archive/79524ddd08a4ec981b7fea76afd08ee05f83755d.tar.gz' 'C6DEE844E35A54CC80E3AB76AAE2310763E0B49C7397549DFA4D4657D9737138'
 
-# Locate MSVC BuildTools / Visual Studio + CMake + Ninja
-$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-if (!(Test-Path $vswhere)) { throw 'vswhere.exe not found (Visual Studio / BuildTools required)' }
-$vsRoot = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-if (!$vsRoot) { throw 'Visual Studio C++ x64 build tools not found' }
-$vcvars = Join-Path $vsRoot 'VC\Auxiliary\Build\vcvars64.bat'
-$cmake = Get-ChildItem -Path $vsRoot -Recurse -Filter cmake.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
-$ninja = Get-ChildItem -Path $vsRoot -Recurse -Filter ninja.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
-if (!$cmake) { $cmake = (Get-Command cmake.exe).Source }
-if (!$ninja) { $ninja = (Get-Command ninja.exe).Source }
-
-# Extract Boost headers once
-$boostRoot = Join-Path $cacheDir 'boost_1_92_0'
-if (!(Test-Path "$boostRoot\boost\version.hpp")) {
-    $prevEap = $ErrorActionPreference
-    $ErrorActionPreference = 'Continue'
-    cmd /c "tar.exe -xf `"$boost7z`" -C `"$cacheDir`" boost_1_92_0/boost 2>nul"
-    $ErrorActionPreference = $prevEap
-    if (!(Test-Path "$boostRoot\boost\version.hpp")) { throw 'Failed to extract Boost headers' }
-}
-
-# Extract prebuilt rime-deps once
-$depsDir = Join-Path $cacheDir 'deps_extracted'
-if (!(Test-Path "$depsDir\lib\marisa.lib")) {
-    New-Item -ItemType Directory -Force $depsDir | Out-Null
-    tar.exe -xf $deps7z -C $depsDir
-    if ($LASTEXITCODE) { throw 'Failed to extract rime-deps' }
-}
-
-# Prepare fresh patched source tree
+# Re-extract from checked archives on a cache miss. Old include/lib trees must
+# never survive a change of dependency pins or a failed extraction.
 $workDir = Join-Path $cacheDir 'work'
 $srcDir = Join-Path $workDir 'librime-1.18.0'
 if (Test-Path $workDir) { Remove-Item -Recurse -Force $workDir }
 New-Item -ItemType Directory -Force $workDir | Out-Null
+$boostRoot = Join-Path $workDir 'boost_1_92_0'
+tar.exe -xf $boost7z -C $workDir boost_1_92_0/boost
+if ($LASTEXITCODE -or !(Test-Path "$boostRoot\boost\version.hpp")) { throw 'Failed to extract Boost headers' }
+$depsDir = Join-Path $workDir 'deps_extracted'
+New-Item -ItemType Directory -Force $depsDir | Out-Null
+tar.exe -xf $deps7z -C $depsDir
+if ($LASTEXITCODE) { throw 'Failed to extract rime-deps' }
+
 tar.exe -xf $srcTar -C $workDir
 if ($LASTEXITCODE) { throw 'Failed to extract librime source' }
 
@@ -133,11 +154,6 @@ void __stdcall __std_rotate(void* first, void* mid, void* last) {
 '@
 [IO.File]::WriteAllText("$srcDir\src\rime\stl_compat.cc", $compat, [Text.UTF8Encoding]::new($false))
 
-# Apply selected patches from patches/librime-1.18.0/
-$patchDir = Join-Path $root 'patches\librime-1.18.0'
-$patches = @()
-if ($PatchSet -in @('B', 'AB')) { $patches += Join-Path $patchDir '0001-table-query-zero-alloc-dfs.patch' }
-if ($PatchSet -eq 'AB') { $patches += Join-Path $patchDir '0002-syllabifier-per-vertex-dominance.patch' }
 foreach ($p in $patches) {
     Write-Output "Applying patch: $(Split-Path -Leaf $p)"
     Push-Location $srcDir
@@ -155,15 +171,6 @@ foreach ($p in $patches) {
 $buildDir = Join-Path $cacheDir 'build'
 if (Test-Path $buildDir) { Remove-Item -Recurse -Force $buildDir }
 
-$ignorePaths = @()
-if ($env:CONDA_PREFIX) { $ignorePaths += "$($env:CONDA_PREFIX)\Library" }
-$pyCmd = Get-Command python.exe -ErrorAction SilentlyContinue
-if ($pyCmd) {
-    $pyLib = Join-Path (Split-Path -Parent $pyCmd.Source) 'Library'
-    if (Test-Path $pyLib) { $ignorePaths += $pyLib }
-}
-$ignoreArg = if ($ignorePaths.Count -gt 0) { "-DCMAKE_IGNORE_PREFIX_PATH=`"$(($ignorePaths | Select-Object -Unique) -join ';')`"" } else { '' }
-
 $cmd = "`"$vcvars`" >nul && `"$cmake`" -S `"$srcDir`" -B `"$buildDir`" -G Ninja -DCMAKE_MAKE_PROGRAM=`"$ninja`" -DCMAKE_BUILD_TYPE=Release -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded -DBUILD_SHARED_LIBS=ON -DBUILD_STATIC=ON -DBUILD_TEST=OFF -DENABLE_LOGGING=ON $ignoreArg -DBOOST_ROOT=`"$boostRoot`" -DBoost_INCLUDE_DIR=`"$boostRoot`" -DCMAKE_CXX_FLAGS=`"/DWIN32 /D_WINDOWS /EHsc /utf-8`" -DCMAKE_C_FLAGS=`"/DWIN32 /D_WINDOWS /utf-8`" -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded && `"$cmake`" --build `"$buildDir`" --target rime rime_deployer rime_dict_manager -j 8"
 cmd /c $cmd
 if ($LASTEXITCODE -ne 0) { throw 'librime build failed' }
@@ -174,6 +181,6 @@ Copy-Item "$buildDir\src\rime.lib" "$outDist\lib\rime.lib" -Force
 Copy-Item "$buildDir\bin\rime_deployer.exe" "$outDist\bin\rime_deployer.exe" -Force
 Copy-Item "$buildDir\bin\rime_dict_manager.exe" "$outDist\bin\rime_dict_manager.exe" -Force
 Copy-Item "$srcDir\src\rime_api*.h" "$outDist\include\" -Force
-[IO.File]::WriteAllText($marker, "$PatchSet`n", [Text.UTF8Encoding]::new($false))
+Set-LibrimeCache $outDist $key
 
 Get-FileHash "$outDist\lib\rime.dll", "$outDist\bin\rime_dict_manager.exe" | Format-Table Algorithm, Hash, Path -AutoSize

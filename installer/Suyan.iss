@@ -10,6 +10,8 @@
 AppId={{D05828A9-2B99-48EE-A7F1-A52ACB2D6A8B}
 AppName={#AppName}
 AppVersion={#Version}
+VersionInfoVersion={#Version}.0
+VersionInfoProductName={#AppName}
 AppPublisher=Plume IME
 DefaultDirName={autopf}\SuyanIME
 DefaultGroupName={#AppName}
