@@ -2,6 +2,11 @@
 use gpui::{prelude::*, *};
 use suyan::{broker::Display, *};
 use suyan_core::*;
+use std::{
+    cell::Cell,
+    rc::Rc,
+    time::{Duration, Instant},
+};
 use windows::{
     Win32::{
         Foundation::{ERROR_ALREADY_EXISTS, GetLastError},
@@ -11,6 +16,9 @@ use windows::{
 };
 struct Popup {
     f: Frame,
+    // A new candidate list gets its own token. Old mouse handlers must never
+    // select an index from a newer list while a redraw is pending.
+    click_serial: Rc<Cell<u32>>,
     cfg: Settings,
     a: suyan_core::Anchor,
     width: f32,
@@ -20,7 +28,10 @@ struct Popup {
 impl Render for Popup {
     fn render(&mut self, w: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let a = self.a;
-        let seq = self.f.serial;
+        if self.visible {
+            perf::mark("render", self.f.serial);
+        }
+        let seq = self.click_serial.clone();
         if std::env::var_os("SUYAN_DEBUG_WINDOW").is_some() {
             eprintln!("drawing {} {:?}", self.f.choices.len(), w.viewport_size());
         }
@@ -28,7 +39,7 @@ impl Render for Popup {
             &self.f,
             self.cfg.font as f32,
             palette(w, &self.cfg),
-            move |i, _, _| native::choose(a, i, seq),
+            move |i, _, _| native::choose(a, i, seq.get()),
         )
     }
 }
@@ -87,6 +98,9 @@ fn main() {
             WindowOptions {
                 titlebar: None,
                 kind: WindowKind::PopUp,
+                // The editor owns focus. IPC updates don't count as GPUI input,
+                // so the default inactive-window policy would cap us at 30 Hz.
+                inactive_frame_interval: None,
                 focus: false,
                 show: false,
                 is_resizable: false,
@@ -97,6 +111,7 @@ fn main() {
                 native::init(native::handle(w));
                 cx.new(|_| Popup {
                     f: Frame::default(),
+                    click_serial: Rc::default(),
                     cfg: Settings::default(),
                     a: suyan_core::Anchor::default(),
                     width: 0.,
@@ -110,11 +125,32 @@ fn main() {
                 cx.update(|cx| cx.quit());
                 return;
             };
+            // A stream of resizes can keep this task runnable indefinitely and
+            // starve window paint messages. Coalesce bursts before doing layout.
+            // Leave scheduling slack for a 120 Hz display. The Windows GPUI
+            // timer can round short waits up to a whole 15.6 ms clock tick.
+            const MIN_UPDATE_INTERVAL: Duration = Duration::from_millis(7);
+            let mut last_show: Option<Instant> = None;
             while let Ok(mut display) = rx.recv().await {
+                if matches!(display, Display::Show(..))
+                    && let Some(last) = last_show
+                    && last.elapsed() < MIN_UPDATE_INTERVAL
+                {
+                    cx.background_executor()
+                        .spawn(async move {
+                            let delay = MIN_UPDATE_INTERVAL.saturating_sub(last.elapsed());
+                            if !delay.is_zero() {
+                                std::thread::sleep(delay);
+                            }
+                        })
+                        .await;
+                }
                 while let Ok(next) = rx.try_recv() {
                     display = next;
                 }
+                last_show = matches!(display, Display::Show(..)).then(Instant::now);
                 if matches!(display, Display::Quit) {
+                    perf::flush();
                     cx.update(|cx| cx.quit());
                     break;
                 }
@@ -123,6 +159,7 @@ fn main() {
                         let hwnd = native::handle(w);
                         match display {
                             Display::Show(f, cfg, a) => {
+                                perf::mark("ui", f.serial);
                                 let sz = cfg.font as f32;
                                 let text_changed = v.f.choices != f.choices || v.cfg.font != cfg.font || v.width == 0.;
                                 let width = if text_changed {
@@ -150,14 +187,19 @@ fn main() {
                                     v.width
                                 };
                                 let height = sz + 24.;
+                                perf::mark("layout", f.serial);
                                 let key = (a, width.ceil() as i32, height.ceil() as i32);
                                 let place_needed = !v.visible || v.placed != Some(key);
                                 let visual_changed = text_changed
                                     || !v.visible
                                     || v.f.selected != f.selected
-                                    || v.f.serial != f.serial
                                     || v.cfg.theme != cfg.theme
                                     || v.a != a;
+                                if visual_changed {
+                                    v.click_serial = Rc::new(Cell::new(f.serial));
+                                } else {
+                                    v.click_serial.set(f.serial);
+                                }
                                 v.f = f;
                                 v.a = a;
                                 v.cfg = cfg;
@@ -165,9 +207,10 @@ fn main() {
                                 v.visible = true;
                                 v.placed = Some(key);
                                 if place_needed {
-                                    Some((hwnd, a, width, height))
+                                    Some((hwnd, a, width, height, v.f.serial))
                                 } else {
                                     if visual_changed {
+                                        perf::mark("refresh", v.f.serial);
                                         cx.notify();
                                         w.refresh();
                                     }
@@ -185,11 +228,13 @@ fn main() {
                         }
                     })
                 });
-                if let Ok(Some((h, a, width, height))) = change {
+                if let Ok(Some((h, a, width, height, serial))) = change {
+                    perf::mark("place", serial);
                     let shown = native::place(h, a, width, height);
                     let _ = cx.update(|cx| {
                         window.update(cx, |v, w, cx| {
                             if shown {
+                                perf::mark("refresh", serial);
                                 w.refresh();
                                 cx.notify();
                             } else {

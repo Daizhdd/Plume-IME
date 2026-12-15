@@ -2,6 +2,7 @@ use gpui::{prelude::*,*};
 use suyan_core::*;
 pub mod native;
 pub mod broker;
+pub mod perf;
 
 pub const FAMILY:&str="Microsoft YaHei UI";
 #[derive(Clone,Copy)]

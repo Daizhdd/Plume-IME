@@ -75,7 +75,9 @@ pub fn start(ui:Sender<Display>)->anyhow::Result<()>{
                 }
                 entry.touched=Instant::now();
                 let switch=matches!(k,Key::Shift);
+                crate::perf::mark("input",r.serial);
                 f=entry.session.input(k);
+                crate::perf::mark("engine",r.serial);
                 entry.session.frame.serial=r.serial;
                 if shown==id && f.choices.is_empty() {shown=0;let _=ui.try_send(Display::Hide);}
                 if switch&&e.settings.remember{
@@ -86,6 +88,7 @@ pub fn start(ui:Sender<Display>)->anyhow::Result<()>{
                 let Some(entry)=sessions.get(&id) else{continue};
                 if !entry.session.frame.choices.is_empty() {
                     shown=id;
+                    crate::perf::mark("queue",entry.session.frame.serial);
                     let _=ui.try_send(Display::Show(entry.session.frame.clone(),e.settings.clone(),a));
                 }
             }
