@@ -1,5 +1,13 @@
 param([switch]$SkipData, [string]$Model, [switch]$OfficialRime)
 . "$PSScriptRoot\env.ps1"
+$patchedQa = $env:GITHUB_ACTIONS -ceq 'true' -and
+    $env:GITHUB_REPOSITORY -ieq 'Daizhdd/Plume-IME' -and
+    $env:GITHUB_REF_TYPE -ceq 'branch' -and
+    $env:GITHUB_REF_NAME -ceq 'qa/windows-patched-rime-77674d4'
+if ($patchedQa) {
+    $OfficialRime = $false
+    Write-Host 'Fork QA only: building patched librime 1.18.0 (PatchSet AB)'
+}
 & "$PSScriptRoot\dependencies.ps1"
 if (!$OfficialRime) {
     & "$PSScriptRoot\build-librime.ps1" -PatchSet AB
@@ -21,6 +29,16 @@ Copy-Item target\release\suyan-*.exe,target\release\verify.exe,target\release\pr
 Copy-Item target\i686-pc-windows-msvc\release\suyan_tsf.dll build\suyan_tsf32.dll -Force
 Copy-Item .cache\rime-ice-31ab2d1b4d0b12e94ec7346d9994998c4b02ff25\LICENSE build\notices\rime-ice.txt -Force
 Copy-Item .cache\librime-license.txt,NOTICE.md,resources\notices\*.txt build\notices -Force
+if ($patchedQa) {
+    $cached = (Get-FileHash -LiteralPath '.cache\rime-patched\dist\lib\rime.dll' -Algorithm SHA256).Hash
+    $staged = (Get-FileHash -LiteralPath 'build\rime.dll' -Algorithm SHA256).Hash
+    if (!$cached -or $staged -cne $cached) { throw 'Patched DLL missing or not staged' }
+    Write-Host "PatchSet AB: cached and staged rime.dll SHA256=$staged"
+    foreach ($shell in "$PSHOME\pwsh.exe", "$env:SystemRoot\SysWOW64\WindowsPowerShell\v1.0\powershell.exe") {
+        & $shell -NoLogo -NoProfile -NonInteractive -File "$PSScriptRoot\check-dll.ps1"
+        if ($LASTEXITCODE) { throw "TSF class creation failed in $shell" }
+    }
+}
 & "$PSScriptRoot\test-candidates.ps1"
 $version = (cargo metadata --no-deps --format-version 1 --locked | ConvertFrom-Json).packages |
     Where-Object name -eq 'suyan' | Select-Object -ExpandProperty version
