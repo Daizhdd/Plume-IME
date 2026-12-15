@@ -69,6 +69,7 @@ enum Op {
     Tab(usize),
     Toggle(usize),
     Help(usize),
+    CheckUpdate,
     CopyLocation,
     OpenLocation,
     Set(usize, usize),
@@ -172,6 +173,21 @@ impl Preferences {
                 return;
             }
             Close => return,
+            CheckUpdate => {
+                let shell = PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_default())
+                    .join(r"System32\WindowsPowerShell\v1.0\powershell.exe");
+                let result = Command::new(shell)
+                    .creation_flags(0x08000000)
+                    .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"])
+                    .arg(beside("update.ps1"))
+                    .arg(env!("CARGO_PKG_VERSION"))
+                    .arg(std::process::id().to_string())
+                    .spawn();
+                if result.is_err() {
+                    self.note = "无法启动更新程序，请从 GitHub Releases 下载新版。".into();
+                }
+                return;
+            }
             CopyLocation | OpenLocation => {
                 self.dialog = Some(Help(3));
                 let path = learning_location();
@@ -463,6 +479,7 @@ impl Render for Preferences {
         }
         nav = nav
             .child(div().flex_1())
+            .child(button(cx, c, CheckUpdate, "检查更新"))
             .child(hint(c, concat!("轻羽输入法  ·  ", env!("CARGO_PKG_VERSION"))).ml(px(12.)));
         let mut panel = div()
             .id(("panel", self.page))

@@ -6,11 +6,11 @@
 
 **Feather-light, sub-millisecond, 100% offline Simplified Chinese IME built for Windows developers**
 
-[![Version](https://img.shields.io/badge/version-v0.1.8-0067C0?style=flat-square)](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.8)
+[![Version](https://img.shields.io/github/v/release/lss1314dks/Plume-IME?color=0067C0?style=flat-square)](https://github.com/lss1314dks/Plume-IME/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64%20%26%20x86)-0078D6?style=flat-square)](CONTRIBUTING.md)
 [![Stack](https://img.shields.io/badge/built%20with-Rust%20%2B%20GPUI%20%2B%20TSF-EA580C?style=flat-square)](Cargo.toml)
 [![Engine](https://img.shields.io/badge/engine-librime%201.18.0%20(Patched)-16A34A?style=flat-square)](patches/librime-1.18.0)
-[![Privacy](https://img.shields.io/badge/network-100%25%20Offline-0F766E?style=flat-square)](SECURITY.md)
+[![Privacy](https://img.shields.io/badge/typing-offline-0F766E?style=flat-square)](SECURITY.md)
 
 [简体中文](README.md) · English · [Refactored UI](#refactored-gpui-interface--customization) · [Benchmarks](#v016-benchmark-results) · [Quick Start](#quick-start) · [User Guide](docs/guide.md) · [Perf Report (ZH)](docs/performance-optimization-0.1.6.md) · [Changelog](CHANGELOG.md)
 
@@ -30,7 +30,7 @@ Switching constantly between IDEs, terminals, log files, and chat windows expose
 
 | Highlight | Details |
 | --- | --- |
-| **Distraction-Free Inline Input** | Unfinished Pinyin stays inline at your caret; the floating popup shows only candidates—no persistent toolbar, no ads, zero telemetry or network calls |
+| **Distraction-Free Inline Input** | Unfinished Pinyin stays inline at your caret; the floating popup shows only candidates—no persistent toolbar, no ads, no telemetry or network calls while typing |
 | **Refactored Native GPUI Design** | Modern two-column Fluent-inspired Settings Center with Light / Dark / System themes, 5–9 candidates per page, 14–22 px font sizing, and live candidate bar preview |
 | **Built-In Dictionary & Phrase Tools** | Drag-and-drop UTF-8 TXT / TSV dictionary imports (up to 16 MB/file, auto-Pinyin generation, per-source management & merged export) plus a built-in custom phrase editor |
 | **Built for Developer Workflows** | `85` developer terms + `184` mixed-language entries (`gitfenzhi` → **Git分支**, `cargotest` → **cargo test**, Enter keeps raw ASCII); automatic ASCII punctuation in `3.14` and `12:30` |
@@ -105,7 +105,9 @@ Full details (in Chinese): [docs/performance-optimization-0.1.6.md](docs/perform
 
 ### Option 1: Install Prebuilt Setup (Recommended)
 
-Download `Plume-IME-Setup.exe` from [GitHub Releases](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.8) and run it with administrator privileges.
+Download `Plume-IME-Setup.exe` from [GitHub Releases](https://github.com/lss1314dks/Plume-IME/releases/latest) and run it with administrator privileges.
+
+Starting with 0.1.10, choose 检查更新 in Settings to check GitHub for stable releases. Confirm to download and verify the installer with SHA-256. Setup restarts the IME service. Reopen any applications still using the previous input module. Older versions require one manual upgrade.
 
 - **Keeps Microsoft Pinyin & needs no reboot**: press **`Win + Space`** to select **轻羽输入法**, open Notepad, type `nihao`, and press `Space` to commit **你好**.
 - **Lossless in-place upgrade**: existing **lyshen拼音** users can install directly over their current installation while keeping all settings, phrases, and personal dictionaries.

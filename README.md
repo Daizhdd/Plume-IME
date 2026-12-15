@@ -6,11 +6,11 @@
 
 **轻如羽，快如风 —— 面向 Windows 开发者的极速、克制、100% 本地离线简体中文输入法**
 
-[![Version](https://img.shields.io/badge/version-v0.1.8-0067C0?style=flat-square)](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.8)
+[![Version](https://img.shields.io/github/v/release/lss1314dks/Plume-IME?color=0067C0?style=flat-square)](https://github.com/lss1314dks/Plume-IME/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20(x64%20%26%20x86)-0078D6?style=flat-square)](CONTRIBUTING.md)
 [![Stack](https://img.shields.io/badge/built%20with-Rust%20%2B%20GPUI%20%2B%20TSF-EA580C?style=flat-square)](Cargo.toml)
 [![Engine](https://img.shields.io/badge/engine-librime%201.18.0%20(Patched)-16A34A?style=flat-square)](patches/librime-1.18.0)
-[![Privacy](https://img.shields.io/badge/network-100%25%20Offline-0F766E?style=flat-square)](SECURITY.md)
+[![Privacy](https://img.shields.io/badge/typing-offline-0F766E?style=flat-square)](SECURITY.md)
 
 简体中文 · [English](README.en.md) · [全新界面](#全新界面与个性化体验) · [性能实测](#v016-性能实测对比) · [快速开始](#快速开始) · [使用指南](docs/guide.md) · [优化报告](docs/performance-optimization-0.1.6.md) · [更新记录](CHANGELOG.md)
 
@@ -30,7 +30,7 @@
 
 | 特性 | 说明 |
 | --- | --- |
-| **零打扰内联输入** | 未上屏拼音直接留在宿主光标处，候选浮窗仅展示候选词；无常驻工具栏、无广告、无联网与遥测 |
+| **零打扰内联输入** | 未上屏拼音直接留在宿主光标处，候选浮窗仅展示候选词；无常驻工具栏、无广告、输入过程不联网、无遥测 |
 | **原生 GPUI 美化界面** | 全新双栏 Fluent 风格设置中心，支持浅色 / 深色 / 跟随系统主题、每页 5～9 候选、14～22 px 字号及候选栏实时预览 |
 | **开箱即用的词库与短语管理** | 拖拽导入 TXT / TSV 词库（单文件上限 16 MB，自动生成拼音、按来源独立管理与合并导出），内置自定义短语编辑器 |
 | **为开发者顺手打磨** | 内置 `85` 条开发术语 + `184` 条中英混输词——`gitfenzhi` 得 **Git分支**、`cargotest` 得 **cargo test**（回车保留原文）；`3.14`、`12:30` 自动半角标点 |
@@ -105,7 +105,9 @@
 
 ### 方式一：直接安装（推荐）
 
-前往 [GitHub Releases](https://github.com/lss1314dks/Plume-IME/releases/tag/v0.1.8) 下载最新的 `Plume-IME-Setup.exe` 并以管理员权限运行安装。
+前往 [GitHub Releases](https://github.com/lss1314dks/Plume-IME/releases/latest) 下载最新的 `Plume-IME-Setup.exe` 并以管理员权限运行安装。
+
+从 0.1.10 起，打开设置，点击左下角「检查更新」。仅主动检查时连接 GitHub，确认后下载安装包并验证 SHA-256。安装完成后自动重启输入法服务。已打开的应用可能仍加载旧版输入模块，重新打开该应用即可。旧版用户首次需要手动覆盖安装。
 
 - **保留系统微软拼音，无需重启**：安装后按 **`Win + 空格`** 切换到 **轻羽输入法**，在记事本输入 `nihao` 按空格上屏“你好”即可开始使用。
 - **无损原地升级**：已安装旧版 **lyshen拼音** 的用户可直接覆盖安装，完整保留原有设置、自定义短语与个人词库。

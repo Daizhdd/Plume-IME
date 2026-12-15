@@ -1,5 +1,7 @@
 #define AppName "轻羽输入法"
-#define Version "0.1.8"
+#ifndef Version
+#error Pass Version via scripts/build.ps1
+#endif
 ; Applications retain a loaded TIP until exit. Bind new sessions to the
 ; updated files without interrupting old sessions or waiting for a reboot.
 #define Tip64 "plume_tsf-" + Version + ".dll"
@@ -31,6 +33,7 @@ WizardStyle=modern
 [Languages]
 Name: "zhcn"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 [Files]
+Source: "..\scripts\update.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build\suyan-server.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build\suyan-playground.exe"; DestDir: "{app}"; DestName: "plume-playground.exe"; Flags: ignoreversion
 Source: "..\build\suyan-settings.exe"; DestDir: "{app}"; DestName: "plume-settings.exe"; Flags: ignoreversion
